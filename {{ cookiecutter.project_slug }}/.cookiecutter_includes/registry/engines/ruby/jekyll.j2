@@ -41,12 +41,12 @@
         "name": "Jekyll",
         "icon": "🧪",
         "group": groups.docs,
-        "command": "$(MAKE) -C $(JEKYLL_DIR)",
+        "command": "$(MAKE) -C \"$(JEKYLL_DIR)\"",
         "description": "A Ruby-based static site generator for project documentation.",
         "pre_cmd": "$(" ~ s.ruby_tools.bundler.label ~ ") install",
         "modes": {
             "build": {
-                "args": "all",
+                "args": "-j1 all",
                 "start_msg": "🚀 Building Jekyll site in $(" ~ s.dirs.docs.label ~ ")...",
                 "end_msg": "✅ Jekyll build complete!"
             },

@@ -209,3 +209,37 @@ def test_dco_remains_separate(
     )
     assert not (project / "cla").exists()
     assert not (project / ".github/workflows/cla.yml").exists()
+
+
+def test_documentation_dependency_selection(
+    starter_generator: Path, tmp_path: Path
+) -> None:
+    """Select the validated theme and install the Sphinx build dependencies."""
+    enabled = bake_starter(
+        starter_generator,
+        tmp_path / "enabled",
+        "python",
+        add_github_docs=True,
+        add_sphinx_docs=True,
+    )
+    context = json.loads((enabled / "docs/cookiecutter_input.json").read_text())
+    assert context["theme"] == "just-the-docs/just-the-docs@v0.12.0"
+    config = tomllib.loads((enabled / "pyproject.toml").read_text())
+    dependencies = config["project"]["optional-dependencies"]["docs"]
+    assert {"myst-parser>=4.0", "PyYAML>=6.0", "nutri-matic>=0.1.15"} <= set(
+        dependencies
+    )
+    makefile = (enabled / "Makefile").read_text()
+    assert "jekyll-build: sphinx" in makefile
+    disabled = bake_starter(
+        starter_generator,
+        tmp_path / "disabled",
+        "python",
+        add_github_docs=False,
+        add_sphinx_docs=False,
+        theme="just-the-docs/just-the-docs@v0.11.0",
+    )
+    context = json.loads((disabled / "docs/cookiecutter_input.json").read_text())
+    assert context["theme"] == "just-the-docs/just-the-docs@v0.11.0"
+    config = tomllib.loads((disabled / "pyproject.toml").read_text())
+    assert config["project"]["optional-dependencies"]["docs"] == []
