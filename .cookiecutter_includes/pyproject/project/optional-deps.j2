@@ -51,7 +51,7 @@
     {% do dev_deps.append('"json-lint-tools>=0.1"') %}
     {% if config.jinja2_cli %}{% do dev_deps.append('"jinja2-cli>=0.8"') %}{% endif %}
     {% do dev_deps.append('"jinja2-time>=0.2"') %}
-    {% if config.mypy %}{% do dev_deps.append('"mypy==1.9"') %}{% endif %}
+    {% if config.mypy %}{% do dev_deps.append('"mypy==2.4.1"') %}{% endif %}
     {% if config.nameisok %}{% do dev_deps.append('"nameisok>=0.1"') %}{% endif %}
     {% if config.pip_audit %}{% do dev_deps.append('"pip-audit>=2.10"') %}{% endif %}
     {% if config.pre_commit %}{% do dev_deps.append('"pre-commit>=4.5"') %}{% endif %}
