@@ -124,7 +124,7 @@ info-{{ config.id }}: ## Check {{ config.name }} version.
 {% if config.custom_shell != '' %}
 	$(AT){{ config.custom_shell }}
 {% else %}
-	$(AT)$({{ var_name }}) {{ config.args | default('') }}
+	$(AT)$({{ var_name }}){{ " " ~ config.args if config.args else "" }}
 {% endif %}
 	$(AT)echo "{{ config.end_msg | default('Task complete!') }}"
 {%- endset -%}

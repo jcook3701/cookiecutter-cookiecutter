@@ -37,7 +37,7 @@ def prepare_scaffold(context: dict[str, Any], *, generator: bool = False) -> Non
                 "# {{ cookiecutter.project_name }}\n", encoding="utf-8"
             )
     else:
-        kind = context.get("template_type")
+        kind = context.get("template_type", "")
         directories = {
             "python": ("src", "tests"),
             "c/c++": ("src", "include", "tests"),

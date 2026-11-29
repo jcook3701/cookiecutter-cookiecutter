@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later #}
 .DEFAULT_GOAL := all
 .PHONY: all venv python-install pre-commit pre-release list-folders
 list-folders:
-	$(AT)printf "src: %s\nTests: %s\n" "$(SRC_DIR)" "$(TESTS_DIR)"
+	$(AT)printf "src: %s\nTests: %s\n" "$(SRC_DIR)" "$(TEST_DIR)"
 {% if "git-check" in targets %}
 .PHONY: git-dependency-check
 git-dependency-check: git-check
