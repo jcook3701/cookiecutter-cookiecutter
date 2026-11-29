@@ -1,14 +1,18 @@
 {# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
 SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% import '.cookiecutter_includes/registry/engines/python/jinja-cli.j2' as jinja_cli with context %}
 {% macro actions(ns) %}
 {%- set targets = ns.active_tools | map(attribute="config") | map(attribute="id") | list %}
 {%- set is_generator = cookiecutter._is_template_generator | default(true) %}
+{%- set has_lint = ns.active_tools | map(attribute="config") | selectattr("group.id", "equalto", "lint") | selectattr("aggregate") | selectattr("aggregate_suffix", "equalto", "check") | list | length > 0 %}
 {%- set has_tests = ns.active_tools | map(attribute="config") | selectattr("group.id", "equalto", "test") | selectattr("aggregate") | selectattr("aggregate_suffix", "equalto", "run") | list | length > 0 %}
 # --------------------------------------------------
 # Compatibility targets (existing CI, hooks and project commands)
 # --------------------------------------------------
 .DEFAULT_GOAL := all
-.PHONY: all venv python-install pre-commit pre-release
+.PHONY: all venv python-install pre-commit pre-release list-folders
+list-folders:
+	$(AT)printf "src: %s\nTests: %s\n" "$(SRC_DIR)" "$(TESTS_DIR)"
 {% if "git-check" in targets %}
 .PHONY: git-dependency-check
 git-dependency-check: git-check
@@ -38,10 +42,22 @@ black-formatter-check: black-check
 .PHONY: black-formatter-fix
 black-formatter-fix: black-fix
 {% endif %}
+{% if "jinja-lint-check" in targets or is_generator %}
+.PHONY: jinja2-lint-check
+{% if "jinja-lint-check" in targets %}
+jinja2-lint-check: jinja-lint-check
+{% else %}
+jinja2-lint-check:
+	$(AT){{ jinja_cli.syntax_command() }}
+{% endif %}
+{% endif %}
 {% if "cookiecutter-render" in targets %}
 .PHONY: render-cookiecutter
 render-cookiecutter: cookiecutter-render
 lint-check: render-cookiecutter
+{% for target in ["tomllint-check", "yamllint-check"] if target in targets %}
+{{ target }}: render-cookiecutter
+{% endfor %}
 {% endif %}
 {% if "tomllint-check" in targets %}
 .PHONY: toml-lint-check
@@ -90,13 +106,13 @@ release:
 {% endif %}
 # Keep setup and checks sequential even when make is invoked with -j.
 all: python-install
-{% for target, enabled in [("lint-check", targets | select("in", ["ruff-lint-check", "yamllint-check", "djlint-lint-check", "tomllint-check"]) | list | length > 0), ("typecheck", "mypy-check" in targets), ("spellcheck", "codespell-check" in targets), ("test", "pytest-run" in targets or (not is_generator and has_tests)), ("build-docs", "jekyll-build" in targets or cookiecutter.add_sphinx_docs)] %}
+{% for target, enabled in [("lint-check", has_lint), ("typecheck", "mypy-check" in targets), ("spellcheck", "codespell-check" in targets), ("test", "pytest-run" in targets or (not is_generator and has_tests)), ("build-docs", "jekyll-build" in targets or cookiecutter.add_sphinx_docs)] %}
 {% if enabled %}
 	$(AT)$(MAKE) {{ target }}
 {% endif %}
 {% endfor %}
 pre-commit:
-{% for target, enabled in [("test", "pytest-run" in targets or (not is_generator and has_tests)), ("security", "pip-audit-run" in targets), ("dependency-check", "deptry-check" in targets), ("format-fix", "black-fix" in targets), ("lint-check", targets | select("in", ["ruff-lint-check", "yamllint-check", "djlint-lint-check", "tomllint-check"]) | list | length > 0), ("spellcheck", "codespell-check" in targets), ("typecheck", "mypy-check" in targets)] %}
+{% for target, enabled in [("test", "pytest-run" in targets or (not is_generator and has_tests)), ("security", "pip-audit-run" in targets), ("dependency-check", "deptry-check" in targets), ("format-fix", "black-fix" in targets), ("lint-check", has_lint), ("spellcheck", "codespell-check" in targets), ("typecheck", "mypy-check" in targets)] %}
 {% if enabled %}
 	$(AT)$(MAKE) {{ target }}
 {% endif %}
