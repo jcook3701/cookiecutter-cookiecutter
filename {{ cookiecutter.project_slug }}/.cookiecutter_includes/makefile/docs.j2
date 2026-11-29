@@ -183,14 +183,21 @@ JEKYLL_SERVE := bundle exec jekyll serve
     {%- if jekyll_enabled or sphinx_enabled %}
 {{ generate_doc_title(jekyll_enabled, sphinx_enabled) }}
     {% if sphinx_enabled %}
+.PHONY: sphinx
 sphinx:
 	$(AT)$(ACTIVATE) && $(MAKE) -C "$(SPHINX_DIR)" all{% if jekyll_enabled %} PUBLISHDIR="$(JEKYLL_DIR)/sphinx"{% endif +%}
+{% if jekyll_enabled %}
+jekyll-build: sphinx
+{% endif %}
     {% endif %}
     {% if jekyll_enabled %}
 ruby-install:
 	$(AT)$(MAKE) -C "$(JEKYLL_DIR)" ruby-install
 jekyll: jekyll-build
 run-docs: jekyll-serve
+{% if "nutrimatic-readme" in targets %}
+nutrimatic-readme: jekyll-build
+{% endif %}
     {% endif %}
 .PHONY: build-docs
 build-docs:{% if sphinx_enabled %} sphinx{% endif %}{% if jekyll_enabled %} jekyll{% if "nutrimatic-readme" in targets %} nutrimatic-readme{% endif %}{% endif +%}

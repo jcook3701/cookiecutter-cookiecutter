@@ -48,6 +48,7 @@ REQUIRED_TARGETS = (
         {"template_type": "documentation", "changelog": "none"},
         {"add_github_docs": False, "add_sphinx_docs": False},
         {"add_github_docs": False, "add_sphinx_docs": True},
+        {"add_github_docs": True, "add_sphinx_docs": True},
     ],
 )
 def test_generated_makefile_compatibility(

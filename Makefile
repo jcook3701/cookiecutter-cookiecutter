@@ -332,7 +332,7 @@ format-fix: black-formatter-fix
 # --------------------------------------------------
 render-cookiecutter:
 	$(AT)rm -rf $(RENDERED_COOKIE_DIR)
-	$(AT)$(COOKIECUTTER) . --no-input \
+	$(AT)$(COOKIECUTTER) "$(PROJECT_ROOT)" --no-input \
 		--output-dir $(RENDERED_COOKIE_DIR) \
 		--overwrite-if-exists \
 		--keep-project-on-failure
@@ -378,6 +378,8 @@ yaml-lint-check:
 	$(AT)$(YAMLLINT) $(PROJECT_ROOT)
 	$(AT)$(YAMLLINT) $(RENDERED_COOKIE_DIR)
 	$(AT)echo "✅ Finished linting check of yaml files with yamllint!"
+
+toml-lint-check yaml-lint-check: render-cookiecutter
 
 lint-check: render-cookiecutter djlint-lint-check ruff-lint-check toml-lint-check yaml-lint-check
 lint-fix: ruff-lint-fix
