@@ -42,6 +42,7 @@
 - *(jinja2)* Removed _reg.j2 files.  Not needed anymore.
 - Modernize CLA and restore Makefile compatibility
 - *(security)* Patch Faraday vulnerabilities
+- Standardize shared CLA generation and runtime compatibility
 
 ### ⚙️  Miscellaneous
 
@@ -470,3 +471,6 @@ feat: complete starter scaffolding and toolchain validation
 - Merge pull request #101 from jcook3701/feat-036
 
 fix: modernize CLA, restore Makefile compatibility and patch Faraday
+- Merge pull request #103 from jcook3701/feat-037
+
+fix: standardize shared CLA generation and runtime compatibility
