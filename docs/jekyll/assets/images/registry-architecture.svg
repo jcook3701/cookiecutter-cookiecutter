@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Registry-driven Makefile generation</title>
+  <desc id="desc">Cookiecutter configuration flows through the centralized engine, environment and tool registry, then normalization and Makefile rendering to produce the selected project toolchain.</desc>
+  <!-- SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook -->
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172334; }
+    .heading { font-size: 24px; font-weight: 700; }
+    .subhead { font-size: 21px; font-weight: 650; }
+    .body { font-size: 17px; }
+    .caption { font-size: 15px; fill: #526174; }
+    .panel { fill: #ffffff; stroke: #cad5e3; stroke-width: 1.5; }
+    .tile { fill: #f2f5f9; stroke: #dce4ee; stroke-width: 1; }
+    .flow { stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
+  </style>
+  <rect width="800" height="1040" rx="22" fill="#f8fafc"/>
+
+  <text x="400" y="41" text-anchor="middle" class="heading">Registry-driven architecture</text>
+  <rect x="34" y="65" width="732" height="88" rx="12" class="panel"/>
+  <text x="400" y="98" text-anchor="middle" class="subhead">cookiecutter.json</text>
+  <text x="400" y="125" text-anchor="middle" class="caption">Project configuration and feature selection</text>
+  <path d="M400 157 V180" class="flow" fill="none"/>
+  <rect x="34" y="185" width="732" height="300" rx="12" class="panel"/>
+  <text x="400" y="219" text-anchor="middle" class="heading">Centralized registry</text>
+  <rect x="50" y="239" width="228" height="228" rx="12" class="tile"/>
+  <text x="164" y="271" text-anchor="middle" class="subhead">Engines</text>
+  <text x="68" y="308" text-anchor="start" class="body">Python</text>
+  <text x="68" y="340" text-anchor="start" class="body">C/C++</text>
+  <text x="68" y="372" text-anchor="start" class="body">Ruby</text>
+  <text x="68" y="404" text-anchor="start" class="body">Rust</text>
+  <text x="68" y="436" text-anchor="start" class="body">TypeScript</text>
+  <rect x="286" y="239" width="228" height="228" rx="12" class="tile"/>
+  <text x="400" y="271" text-anchor="middle" class="subhead">Environments</text>
+  <text x="304" y="308" text-anchor="start" class="body">Ansible</text>
+  <text x="304" y="340" text-anchor="start" class="body">ROS2</text>
+  <text x="304" y="372" text-anchor="start" class="body">Cookiecutter</text>
+  <rect x="522" y="239" width="228" height="228" rx="12" class="tile"/>
+  <text x="636" y="271" text-anchor="middle" class="subhead">Tools</text>
+  <text x="540" y="308" text-anchor="start" class="body">Git</text>
+  <text x="540" y="340" text-anchor="start" class="body">GitHub</text>
+  <text x="540" y="372" text-anchor="start" class="body">Docker</text>
+  <text x="540" y="404" text-anchor="start" class="body">Podman</text>
+  <path d="M400 489 V512" class="flow" fill="none"/>
+  <rect x="34" y="517" width="732" height="92" rx="12" class="panel"/>
+  <text x="400" y="550" text-anchor="middle" class="subhead">Registry normalization</text>
+  <text x="400" y="580" text-anchor="middle" class="caption">Commands, modes, dependencies, feature flags and target groups</text>
+  <path d="M400 613 V636" class="flow" fill="none"/>
+  <rect x="34" y="641" width="732" height="218" rx="12" class="panel"/>
+  <text x="400" y="676" text-anchor="middle" class="heading">Makefile renderer</text>
+  <rect x="50" y="700" width="228" height="62" rx="9" class="tile"/>
+  <text x="164" y="737" text-anchor="middle" class="body">Variables</text>
+  <rect x="286" y="700" width="228" height="62" rx="9" class="tile"/>
+  <text x="400" y="737" text-anchor="middle" class="body">Actions</text>
+  <rect x="522" y="700" width="228" height="62" rx="9" class="tile"/>
+  <text x="636" y="737" text-anchor="middle" class="body">Dependencies</text>
+  <rect x="50" y="775" width="228" height="62" rx="9" class="tile"/>
+  <text x="164" y="812" text-anchor="middle" class="body">Phony targets</text>
+  <rect x="286" y="775" width="228" height="62" rx="9" class="tile"/>
+  <text x="400" y="812" text-anchor="middle" class="body">Versions</text>
+  <rect x="522" y="775" width="228" height="62" rx="9" class="tile"/>
+  <text x="636" y="812" text-anchor="middle" class="body">Help</text>
+  <path d="M400 863 V886" class="flow" fill="none"/>
+  <rect x="34" y="891" width="732" height="105" rx="12" class="panel"/>
+  <text x="400" y="930" text-anchor="middle" class="subhead">Generated project Makefile</text>
+  <text x="400" y="961" text-anchor="middle" class="caption">Configured for the project's selected toolchain</text>
+</svg>
