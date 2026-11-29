@@ -162,7 +162,8 @@ def assert_cla_policy(project: Path, branch: str) -> None:
     assert "CLA_AGREEMENT_BLOB_SHA" not in steps[0]["run"]
     assert steps[0]["env"]["AGREEMENT_BRANCH"] == branch
     options = steps[-1]["with"]
-    assert options["branch"] == branch
+    assert options["branch"] == "cla-signatures"
+    assert steps[2]["env"]["SIGNATURE_BRANCH"] == "cla-signatures"
     assert options["path-to-signatures"] == "cla/v2/signatures.json"
     assert options["path-to-document"].endswith(f"/blob/{branch}/cla/v2/agreement.md")
     assert options["custom-pr-sign-comment"].encode() in data
