@@ -17,6 +17,9 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 
+import json
+from pathlib import Path
+
 from pytest_cookies.plugin import Cookies
 
 
@@ -32,6 +35,11 @@ def test_bake_with_defaults(cookies: Cookies) -> None:
     assert project_name  # non-empty
     test_file = result.project_path / "Makefile"
     assert test_file.exists()
+    root = Path(__file__).resolve().parents[1]
+    shared = json.loads((root / "cspell.json").read_text())
+    generated = json.loads((result.project_path / "cspell.json").read_text())
+    assert generated["import"] == shared["import"]
+    assert "words" not in generated
 
 
 def test_bake_with_custom_name(cookies: Cookies) -> None:

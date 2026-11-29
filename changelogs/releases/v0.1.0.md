@@ -48,6 +48,7 @@
 - Preserve branch protections with dedicated CLA storage
 - Complete CLA regression test type annotations
 - Update shared dependency versions
+- Complete shared dependency updates
 
 ### ⚙️  Miscellaneous
 
