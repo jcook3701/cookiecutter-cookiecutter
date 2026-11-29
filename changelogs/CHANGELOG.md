@@ -47,6 +47,7 @@
 - Standardize shared CLA generation and runtime compatibility
 - Preserve branch protections with dedicated CLA storage
 - Complete CLA regression test type annotations
+- Update shared dependency versions
 
 ### ⚙️  Miscellaneous
 
