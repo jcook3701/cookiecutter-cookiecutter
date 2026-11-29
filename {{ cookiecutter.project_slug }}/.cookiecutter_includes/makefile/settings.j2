@@ -39,6 +39,7 @@ SHELL := /bin/bash
 # conditional assignment operator: it only sets V
 # if it hasn't been set externally.
 V ?= 0
+CONTAINER_RUN_ARGS ?= --rm -it
 ifeq ($(V),0)
     AT = @
 else

@@ -41,7 +41,7 @@
         "description": "Finds unused, missing, and transitive dependencies in Python projects.",
         "modes": {
             "check": {
-                "args": "--optional-dependencies-dev-groups dev,docs $(" ~ s.dirs.src.label ~ ") .cookiecutter_includes/hooks",
+                "args": "--optional-dependencies-dev-groups dev,docs $(" ~ s.dirs.src.label ~ ")" ~ (" .cookiecutter_includes/hooks" if cookiecutter._is_template_generator | default(true) else ""),
                 "start_msg": "🧬 Checking Python dependency health with Deptry...",
                 "end_msg": "✅ Finished checking for dependency issues!"
             }

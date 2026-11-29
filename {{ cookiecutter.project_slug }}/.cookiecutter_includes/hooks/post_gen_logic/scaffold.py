@@ -21,6 +21,8 @@
 from pathlib import Path
 from typing import Any
 
+from .starter import generate_starter
+
 
 def prepare_scaffold(context: dict[str, Any], *, generator: bool = False) -> None:
     """Preserve existing files; seed only absent scaffold paths."""
@@ -51,3 +53,6 @@ def prepare_scaffold(context: dict[str, Any], *, generator: bool = False) -> Non
     if not readme.exists():
         name = context.get("project_name") or root.name
         readme.write_text(f"# {name}\n", encoding="utf-8")
+
+    if not generator:
+        generate_starter(context, root)

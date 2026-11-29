@@ -67,11 +67,14 @@ The parent and newly generated child templates use the same local
 Generator repositories retain their own Git-Cliff release history and nested
 template directory, while project scaffolding follows the selected template type.
 
-The shared runtime seeds missing README and directory scaffolds for Python,
-C/C++, TypeScript, ROS2, documentation and Cookiecutter projects. Ansible
-projects retain their roles, playbooks, plugins and test layout. Existing
-files are not replaced by scaffold defaults. Specialized templates still
-supply language manifests and application-specific source files.
+The shared runtime seeds missing README files, language-specific manifests,
+starter source files, tests and a registry-driven Makefile for Python,
+C/C++, TypeScript, Ruby, Rust, Ansible, ROS2, documentation and Cookiecutter
+projects. Starter assets live in the shared `starter/` include directory.
+Automatic core tool selection uses null values in the generated child
+context; explicit false values disable the corresponding registry commands.
+Specialized templates with an existing Makefile retain ownership of their
+output layout. Existing files are not replaced by scaffold defaults.
 
 Nested Jekyll and Sphinx generation uses independent temporary directories.
 Existing nonempty documentation is preserved. Failed generation is reported
@@ -98,8 +101,16 @@ Tests cover default and optional tool selection, legacy Makefile targets,
 exact generated command lines, dependencies, aggregate boundaries, raw macro
 preservation and isolated local hook initialization. Toolchain command tests
 use Make dry runs; the Jinja parser and local initialization hooks are
-executed directly. Two-stage generation covers seven project types. Nested
+executed directly. Two-stage generation covers nine project types. Nested
 documentation tests verify preservation of existing content. Disposable
-fixtures also exercise actual CMake, CTest, npm and Galaxy build commands.
-No publication, container lifecycle or infrastructure operation runs in
-these tests.
+local fixtures exercise Python tests, CMake, CTest, npm, TypeScript, Bundler,
+Rake, RSpec, Cargo, Clippy, rustfmt, Galaxy builds and Cookiecutter tests.
+
+The `toolchain-integration.yml` workflow generates fresh starter projects
+on GitHub-hosted runners. Its three jobs check ROS2 Jazzy builds and test
+results, Docker image builds and execution, and Podman image builds and
+execution. The ROS2 job uses the official Jazzy ROS base container.
+Container jobs verify the expected output of the non-root smoke-test image.
+No registry credentials, host socket access, publishing or infrastructure
+deployment are needed. These jobs must pass before treating external
+toolchain integration as validated.
