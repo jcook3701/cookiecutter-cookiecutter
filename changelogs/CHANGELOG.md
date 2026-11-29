@@ -30,6 +30,7 @@
 - Consolidate template hooks and conditional scaffolding
 - Complete starter scaffolding and toolchain validation
 - Refresh shared documentation architecture
+- Migrate repository configuration to cookscodeinc
 
 ### 🐛 Fixed
 
@@ -44,6 +45,7 @@
 - Modernize CLA and restore Makefile compatibility
 - *(security)* Patch Faraday vulnerabilities
 - Standardize shared CLA generation and runtime compatibility
+- Preserve branch protections with dedicated CLA storage
 
 ### ⚙️  Miscellaneous
 
@@ -478,3 +480,6 @@ fix: standardize shared CLA generation and runtime compatibility
 - Merge pull request #105 from jcook3701/feat-038
 
 feat: refresh shared documentation architecture
+- Merge pull request #107 from cookscodeinc/feat-039
+
+feat: migrate repository configuration to cookscodeinc
