@@ -46,6 +46,9 @@
 - *(security)* Patch Faraday vulnerabilities
 - Standardize shared CLA generation and runtime compatibility
 - Preserve branch protections with dedicated CLA storage
+- Complete CLA regression test type annotations
+- Update shared dependency versions
+- Complete shared dependency updates
 
 ### ⚙️  Miscellaneous
 
@@ -483,3 +486,6 @@ feat: refresh shared documentation architecture
 - Merge pull request #107 from cookscodeinc/feat-039
 
 feat: migrate repository configuration to cookscodeinc
+- Merge pull request #109 from cookscodeinc/feat-040
+
+Preserve branch protections with dedicated CLA storage
