@@ -62,6 +62,20 @@ jobs:
       (github.event_name == 'pull_request_target' &&
       (github.event.action != 'closed' || github.event.pull_request.merged == true))
     steps:
+{% if model == "CLA" %}
+      - name: Verify versioned agreement is published
+        env:
+          GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+          AGREEMENT_BRANCH: "{{ cookiecutter._default_branch | default("main") }}"
+        run: |
+          set -euo pipefail
+          actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
+            -f ref="$AGREEMENT_BRANCH" --jq .sha)
+          if [[ "$actual" != "CLA_AGREEMENT_BLOB_SHA" ]]; then
+            echo "CLA V2 agreement is not the reviewed version." >&2
+            exit 1
+          fi
+{% endif %}
       - name: Initialize signature storage if missing
         if: github.event.action != 'closed'
         env:
@@ -95,7 +109,11 @@ jobs:
           # New agreement versions require separate signature records.
           path-to-signatures: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
           path-to-document: >-
+{% if model == "CLA" %}
+            {{ cookiecutter.repo_url }}/blob/{{ cookiecutter._default_branch | default("main") }}/cla/v2/agreement.md
+{% else %}
             {{ cookiecutter.github_io }}/manual/developer-resources/{{ model | lower }}
+{% endif %}
           # This branch must allow signature commits from GITHUB_TOKEN.
           branch: "{{ cookiecutter._default_branch | default("main") }}"
           # Exact account names only; do not exempt arbitrary usernames containing "bot".

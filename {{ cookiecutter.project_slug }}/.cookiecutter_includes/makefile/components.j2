@@ -196,7 +196,7 @@
 
             {% if mode == "phony" %}
                 {# Render the Phony block for this specific group #}
-                {{- "    " }}{{ outputs | join(' ') }} {{ '\\' if not loop.last else '' }}
+                {{- "    " }}{{ outputs | join(' ') }}{{ ' \\' if not loop.last else '' }}
             {% elif mode == "version" %}
                 {{- outputs | join('\n') }}
             {% elif mode == "vars" %}

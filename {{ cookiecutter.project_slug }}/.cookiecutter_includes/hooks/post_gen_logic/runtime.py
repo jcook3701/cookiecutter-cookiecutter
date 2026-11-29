@@ -27,6 +27,7 @@ from core.bash import make
 
 from .ansible import generate_ansible_dirs
 from .changelogs import generate_cliff_changelog_dirs
+from .contribution import finalize_cla
 from .docs import generate_docs_templates
 from .make import get_make_cmds
 from .scaffold import prepare_scaffold
@@ -40,6 +41,8 @@ def run_post_generation(
 ) -> None:
     """Create selected scaffolds, render documentation and run requested targets."""
     prepare_scaffold(context, generator=generator)
+    if not context.get("_is_sub_template"):
+        finalize_cla(context, Path.cwd())
     if generator or context.get("changelog") == "git-cliff":
         generate_cliff_changelog_dirs()
     if not generator and context.get("template_type") == "ansible":

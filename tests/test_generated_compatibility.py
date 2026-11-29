@@ -96,7 +96,7 @@ def test_generated_makefile_compatibility(
         if target == "lint-check":
             for command in ("djlint", "-m ruff check", "tomllint", "-m yamllint"):
                 assert command in completed.stdout
-            assert completed.stdout.count("cookiecutter . --no-input") == 1
+            assert completed.stdout.count(f'cookiecutter "{root}" --no-input') == 1
         if target == "security":
             assert "pip-audit" in completed.stdout
             assert "-m bandit" in completed.stdout
@@ -113,6 +113,10 @@ def test_generated_makefile_compatibility(
             assert "-m venv" in completed.stdout
             assert "pip install" in completed.stdout
 
+    folders = subprocess.run(
+        ["make", "list-folders"], cwd=root, check=True, capture_output=True, text=True
+    )
+    assert str(root / "tests") in folders.stdout
     assert ".DEFAULT_GOAL := all" in text
     # The generated *template repository* has its own Git-Cliff history.
     # Its eventual Ansible collection may use Antsibull independently.
