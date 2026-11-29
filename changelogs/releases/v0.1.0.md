@@ -31,6 +31,7 @@
 - Complete starter scaffolding and toolchain validation
 - Refresh shared documentation architecture
 - Migrate repository configuration to cookscodeinc
+- Import shared spelling dictionary
 
 ### 🐛 Fixed
 
@@ -489,3 +490,6 @@ feat: migrate repository configuration to cookscodeinc
 - Merge pull request #109 from cookscodeinc/feat-040
 
 Preserve branch protections with dedicated CLA storage
+- Merge pull request #112 from cookscodeinc/feat-041
+
+feat: Centralize shared spelling and dependency updates
