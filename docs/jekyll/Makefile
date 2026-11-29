@@ -35,7 +35,7 @@ endef
 # ⚙️ Build Settings
 # --------------------------------------------------
 PACKAGE_NAME = "cookiecutter-cookiecutter"
-AUTHOR = "Jared Cook"
+AUTHOR = "Jared W. Cook"
 VERSION = "0.1.0"
 PUBLISHDIR ?=
 # --------------------------------------------------

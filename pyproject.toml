@@ -1,6 +1,6 @@
 # pyproject.toml for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -30,7 +30,7 @@ name = "cookiecutter-cookiecutter"
 version = "0.1.0"
 description = "__cookiecutter-cookiecutter__ is the cookiecutter template project to rule them all. Generates cookiecutter template projects and is able to be queried by generated projects for updates."
 authors = [
-    { name="Jared Cook", email="jcook3701+github@gmail.com" }
+    { name="Jared W. Cook", email="jcook3701+github@gmail.com" }
 ]
 readme = "README.md"
 license = "AGPL-3.0-or-later"

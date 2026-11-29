@@ -1,7 +1,7 @@
 {#
 # contributor-assistant.j2 for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -27,6 +27,8 @@
   cookiecutter.project_slug,
   file_name=cookiecutter.contribution_model|lower ~ '.yml',
   comment_style='hash') -}}
+{% set model = cookiecutter.contribution_model | upper %}
+{% set signing_text = "I have read the " ~ cookiecutter.project_slug ~ " CLA v2.0 and I hereby sign the CLA" if model == "CLA" else "I have read the DCO Document and I hereby sign the DCO" %}
 ---
 name: "{{ cookiecutter.contribution_model | upper }} Assistant"
 on:
@@ -45,33 +47,62 @@ permissions:
   actions: write
   contents: write # this can be 'read' if the signatures are in remote repository
   pull-requests: write
+  issues: write
   statuses: write
 
 jobs:
   CLAAssistant:
     runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      (github.event.comment.body == 'recheck' ||
+      github.event.comment.body ==
+      '{{ signing_text }}')) ||
+      (github.event_name == 'pull_request_target' &&
+      (github.event.action != 'closed' || github.event.pull_request.merged == true))
     steps:
+      - name: Initialize signature storage if missing
+        if: github.event.action != 'closed'
+        env:
+          GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+          SIGNATURE_BRANCH: "{{ cookiecutter._default_branch | default("main") }}"
+          SIGNATURE_PATH: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/contents/$SIGNATURE_PATH"
+          if result=$(gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent 2>&1); then
+            exit 0
+          fi
+          if [[ "$result" != *"HTTP 404"* ]]; then
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+          content=$(printf '%s\n' '{"signedContributors":[]}' | base64 -w 0)
+          # The absence of a file SHA ensures this request cannot overwrite a record.
+          if ! gh api --method PUT "$endpoint" \
+            -f branch="$SIGNATURE_BRANCH" \
+            -f message="chore: initialize contribution signature storage" \
+            -f content="$content" --silent; then
+            # Another run may have initialized storage in the meantime.
+            gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent
+          fi
       - name: "{{ cookiecutter.contribution_model | upper }} Assistant"
-        if: >-
-            (github.event.comment.body == 'recheck' ||
-            github.event.comment.body == 'I have read the {{ cookiecutter.contribution_model | upper }} Document and I hereby sign the {{ cookiecutter.contribution_model | upper }}') ||
-            github.event_name == 'pull_request_target'
-        uses: contributor-assistant/github-action@v2.6.1
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
         env:
           GITHUB_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
         with:
-          path-to-signatures: "{{ cookiecutter.contribution_model | lower }}/v1/signatures.json"
-          path-to-document: "{{ cookiecutter.github_io }}/manual/developer-resources/{{ cookiecutter.contribution_model | lower }}"
-          # branch should not be protected
-          branch: "{{ cookiecutter._default_branch }}" # Should match the branch that github pages are hosted from.
-          allowlist: "{{ cookiecutter.github_username }},github-actions[bot],dependabot[bot],bot*"
-
-          # If the below optional inputs are not given, then default values will be taken:
-          create-file-commit-message: "chore({{ cookiecutter.contribution_model | upper }}): Creating file for storing {{ cookiecutter.contribution_model | upper }} Signatures."
-          signed-commit-message: "chore({{ cookiecutter.contribution_model | upper }}): $contributorName has signed the {{ cookiecutter.contribution_model | upper }}."
-          # custom-notsigned-prcomment: "pull request comment with Introductory message to ask new contributors to sign"
-          # custom-pr-sign-comment: "The signature to be committed in order to sign the {{ cookiecutter.contribution_model | upper }}"
-          # custom-allsigned-prcomment: "**{{ cookiecutter.contribution_model | upper }} Assistant Lite bot** All Contributors have signed the {{ cookiecutter.contribution_model | upper }}."
+          # New agreement versions require separate signature records.
+          path-to-signatures: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
+          path-to-document: >-
+            {{ cookiecutter.github_io }}/manual/developer-resources/{{ model | lower }}
+          # This branch must allow signature commits from GITHUB_TOKEN.
+          branch: "{{ cookiecutter._default_branch | default("main") }}"
+          # Exact account names only; do not exempt arbitrary usernames containing "bot".
+          allowlist: "{{ cookiecutter.github_username }}{% if cookiecutter.github_org | default("") == "cookscodeinc" %},cookscodeinc-bot{% endif %},github-actions[bot],dependabot[bot]"
+          custom-pr-sign-comment: "{{ signing_text }}"
+          create-file-commit-message: "chore({{ model }}): Create signature records."
+          signed-commit-message: "chore({{ model }}): $contributorName has signed the {{ model }}."
           lock-pullrequest-aftermerge: true
-          use-dco-flag: {{ 'true' if cookiecutter.contribution_model|lower == 'dco' else 'false' }} # If you are using DCO instead of CLA
+          use-dco-flag: {{ "true" if model == "DCO" else "false" }}
 {% endmacro %}

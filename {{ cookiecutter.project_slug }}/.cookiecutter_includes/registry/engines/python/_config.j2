@@ -1,7 +1,7 @@
 {#
 # registry/engines/python/vars.j2 for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -49,9 +49,9 @@
     "COOKIECUTTER":                     cookiecutter.__python.cookiecutter | default(false),
     "DEPTRY":                           cookiecutter.__python.deptry | default(false),
     "DJLINT":                           cookiecutter.__python.djlint | default(false),
-    "JINJA":                            cookiecutter.__python.jinja_cli | default(false),
+    "JINJA":                            cookiecutter.__python.jinja2_cli | default(false),
     "MYPY":                             cookiecutter.__python.mypy | default(false),
-    "NUTRIMATIC":                       cookiecutter.__python.nutrimatic| default(false),
+    "NUTRIMATIC":                       cookiecutter.add_github_docs and (cookiecutter.__python.nutrimatic | default(false)),
     "PIP_AUDIT":                        cookiecutter.__python.pip_audit | default(false),
     "PIPDEPTREE":                       cookiecutter.__python.pipdeptree | default(false),
     "PIP":                              true,

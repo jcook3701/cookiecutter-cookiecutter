@@ -1,6 +1,6 @@
 # models/cctemplate.py for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -43,7 +43,7 @@ class CCTemplate(BaseModel):
     language: str | None = None  # e.g. "python", "node", "ansible"
     license: str | None = "MIT"  # default license
     version: str | None = "0.1.0"  # template versioning
-    maintainer: str | None = None  # "Jared Cook", etc.
+    maintainer: str | None = None  # "Jared W. Cook", etc.
     project_type: str | None = None  # "library", "service", "cli"...
 
     # ─── cookiecutter input variables (template-specific) ───

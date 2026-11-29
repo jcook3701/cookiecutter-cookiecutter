@@ -1,6 +1,6 @@
 # models/metadata.py for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -55,11 +55,11 @@ class Metadata(BaseModel):
 
             return cls(
                 version=pkg_meta_dict.get("Version", "0.1.0"),
-                author=pkg_meta_dict.get("Author", "Jared Cook"),
+                author=pkg_meta_dict.get("Author", "Jared W. Cook"),
                 license=pkg_meta_dict.get("License", "MIT"),
             )
         except PackageNotFoundError:
             return DEFAULT_METADATA
 
 
-DEFAULT_METADATA = Metadata(version="0.1.0", author="Jared Cook", license="MIT")
+DEFAULT_METADATA = Metadata(version="0.1.0", author="Jared W. Cook", license="MIT")

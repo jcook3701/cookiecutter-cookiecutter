@@ -1,6 +1,6 @@
 # post_gen_logic/make.py for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -30,15 +30,19 @@ def get_make_cmds(context: dict[str, Any]) -> list[str]:
 
     make_cfg = context.get("_hooks", {}).get("post_gen_make_cmds", {})
 
-    all_make_cmds = [
-        "venv-create",
-        "pip-install",
-        "git-init",
-        "pre-commit-init",
-        "changelog",
-        "build-docs",
-    ]
+    # Accept saved contexts from before the registry refactor. Explicit false
+    # values remain false; do not run both the old and new install commands.
+    install = make_cfg.get(
+        "python-install", make_cfg.get("pip-install", make_cfg.get("install", False))
+    )
+    make_cmds = []
+    if install:
+        make_cmds.append("python-install")
+    elif make_cfg.get("venv-create", False):
+        make_cmds.append("venv-create")
 
-    make_cmds = [cmd for cmd in all_make_cmds if make_cfg.get(cmd, False)]
+    for cmd in ("git-init", "pre-commit-init", "changelog", "build-docs"):
+        if make_cfg.get(cmd, False):
+            make_cmds.append(cmd)
 
     return make_cmds

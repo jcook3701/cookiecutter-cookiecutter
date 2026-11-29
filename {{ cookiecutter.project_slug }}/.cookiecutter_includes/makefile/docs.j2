@@ -1,7 +1,7 @@
 {#
 # makefile/docs.j2 for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -46,11 +46,7 @@ sphinx:
 ruby-install:
 	$(MAKE) -C $(JEKYLL_DIR) ruby-install;
 
-jekyll:
-	$(MAKE) -C $(JEKYLL_DIR) all;
-
-jekyll-serve: docs
-	$(MAKE) -C $(JEKYLL_DIR) run;
+jekyll: jekyll-build
 {%- endmacro -%}
 
 
@@ -114,7 +110,9 @@ build-docs:
 	$(AT)$(GIT) add $(DOCS_DIR)
 	$(AT)$(GIT) add $(README_FILE)
 
+{% if jekyll_enabled %}
 run-docs: jekyll-serve
+{% endif %}
         {%- else -%}
         {%- endif -%}
     {%- endset -%}
@@ -179,26 +177,26 @@ JEKYLL_SERVE := bundle exec jekyll serve
 
 
 {% macro actions(ns) -%}
-  {#
-    Generates a formatted Makefile 📚 documentation command section based on active tools.
-
-    Args:
-      jekyll_enabled (bool): Whether GitHub/Jekyll is being used.
-      sphinx_enabled (bool): Whether Sphinx is being used.
-
-    Returns:
-      String: Makefile documentation command section.
-  #}
-    {# TODO: These should use ns not cookiecutter #}
-    {%- set jekyll_enabled = cookiecutter.add_github_docs -%}
+    {%- set targets = ns.active_tools | map(attribute="config") | map(attribute="id") | list -%}
+    {%- set jekyll_enabled = "jekyll-build" in targets -%}
     {%- set sphinx_enabled = cookiecutter.add_sphinx_docs -%}
-    {%- set title = generate_doc_title(jekyll_enabled, sphinx_enabled) -%}
-    {%- set cmds = docs_cmds(jekyll_enabled, sphinx_enabled) -%}
-
-    {%- set make_commands_section %}
-{{ title }}
-{{ cmds }}
-    {%- endset -%}
-    {%- set return = docs_enabled(jekyll_enabled, sphinx_enabled, make_commands_section) -%}
-{{ return }}
+    {%- if jekyll_enabled or sphinx_enabled %}
+{{ generate_doc_title(jekyll_enabled, sphinx_enabled) }}
+    {% if sphinx_enabled %}
+sphinx:
+	$(AT)$(ACTIVATE) && $(MAKE) -C "$(SPHINX_DIR)" all{% if jekyll_enabled %} PUBLISHDIR="$(JEKYLL_DIR)/sphinx"{% endif +%}
+    {% endif %}
+    {% if jekyll_enabled %}
+ruby-install:
+	$(AT)$(MAKE) -C "$(JEKYLL_DIR)" ruby-install
+jekyll: jekyll-build
+run-docs: jekyll-serve
+    {% endif %}
+.PHONY: build-docs
+build-docs:{% if sphinx_enabled %} sphinx{% endif %}{% if jekyll_enabled %} jekyll{% if "nutrimatic-readme" in targets %} nutrimatic-readme{% endif %}{% endif +%}
+	$(AT)$(GIT) add "$(DOCS_DIR)"
+    {% if jekyll_enabled and "nutrimatic-readme" in targets %}
+	$(AT)$(GIT) add "$(README_FILE)"
+    {% endif %}
+    {% endif %}
 {%- endmacro -%}

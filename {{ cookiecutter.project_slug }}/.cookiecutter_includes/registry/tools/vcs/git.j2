@@ -1,7 +1,7 @@
 {#
 # makefile/vcs/git.j2 for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -52,7 +52,8 @@
                 "end_msg": "✅ Status check complete!"
             },
             "init": {
-                "args": "init -b " ~ cookiecutter._default_branch,
+                "custom_shell": "if [ ! -e .git ]; then $(GIT) init -b " ~ cookiecutter._default_branch ~
+                    " && $(GIT) add --all && $(GIT) commit -m 'chore(init): initial commit'; fi",
                 "group": groups.setup,
                 "start_msg": "📁 Initializing new Git repository...",
                 "end_msg": "✅ Repository initialized!"

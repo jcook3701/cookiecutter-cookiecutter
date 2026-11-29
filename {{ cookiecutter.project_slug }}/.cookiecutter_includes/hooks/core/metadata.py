@@ -1,6 +1,6 @@
 # core/metadata.py for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -54,10 +54,10 @@ def init_metadata() -> None:
 
     except PackageNotFoundError:
         version = "0.1.0"
-        author = "Jared Cook"
+        author = "Jared W. Cook"
         _license = "MIT"
 
-    _copyright = "2025 Jared Cook"
+    _copyright = "2025 Jared W. Cook"
 
     # Write values back into module-level variables
     globals()["__version__"] = version

@@ -4,7 +4,7 @@
   "project_slug": "{{ cookiecutter.project_name | slugify }}",
 {% endraw %}
   "company": null,
-  "author": "Jared Cook",
+  "author": "Jared W. Cook",
   "email": "jcook3701+github@gmail.com",
   "version": "0.1.0",
   "timezone": [
@@ -32,7 +32,10 @@
     "antsibull"
   ],
 {%- raw %}
-  "__copyright": "Copyright (c) {% now 'utc', '%Y' %} {{ cookiecutter.author }}",
+  "publication_year": "2025",
+  "current_year": "{% now 'local', '%Y' %}",
+  "__year_range": "{% if cookiecutter.publication_year == cookiecutter.current_year %}{{ cookiecutter.current_year }}{% else %}{{ cookiecutter.publication_year }}-{{ cookiecutter.current_year }}{% endif %}",
+  "copyright": "Copyright (c) {{ cookiecutter.__year_range }}, {{ cookiecutter.author }}",
 {% endraw %}
   "description": "Description of cookiecutter template project.",
   "python_version": [
@@ -52,7 +55,12 @@
   },
 {% endraw %}
   "ga_tracking": "G-C7PWLWSHB9",
+  "github_org": null,
   "github_username": "jcook3701",
+{% raw %}
+  "github_io": "https://{{ cookiecutter.github_org or cookiecutter.github_username }}.github.io/{{ cookiecutter.project_slug }}",
+  "repo_url": "https://github.com/{{ cookiecutter.github_org or cookiecutter.github_username }}/{{ cookiecutter.project_slug }}",
+{% endraw %}
   "twitter_username": "",
   "linkedin_usercode": "jared-cook-b3585a114",
   "buymeacoffee_username": "jcook3701",
@@ -78,13 +86,14 @@
   },
   "_hooks": {
     "post_gen_make_cmds": {
-      "install": true,
+      "python-install": true,
       "git-init": true,
       "pre-commit-init": true,
       "changelog": true,
       "build-docs": false
     }
   },
+  "_default_branch": "main",
   "_copy_without_render": [
     ".github/workflows/*"
   ],

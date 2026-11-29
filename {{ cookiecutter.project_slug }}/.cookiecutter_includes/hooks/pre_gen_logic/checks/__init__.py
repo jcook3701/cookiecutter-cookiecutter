@@ -1,8 +1,8 @@
 """nutri-matic Package
 
-© All rights reserved. Jared Cook
+© All rights reserved. Jared W. Cook
 
 See the LICENSE file for more details.
 
-Author: Jared Cook
+Author: Jared W. Cook
 """

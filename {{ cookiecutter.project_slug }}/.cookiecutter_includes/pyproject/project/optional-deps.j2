@@ -1,7 +1,7 @@
 {#
 # pyproject/project/optional-deps.j2 for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -38,7 +38,6 @@
         {% do dev_deps.append('"ansible-runner>=2.4"') %}
         {% do dev_deps.append('"galaxy-importer>=0.4"') %}
         {% do dev_deps.append('"antsibull-changelog>=0.34"') %}
-        {% do dev_deps.append('"antsichaut>=0.4"') %}
     {% endif %}
     {% if config.bandit %}{% do dev_deps.append('"bandit>=1.9"') %}{% endif %}
     {% if config.black %}{% do dev_deps.append('"black>=25.11"') %}{% endif %}
