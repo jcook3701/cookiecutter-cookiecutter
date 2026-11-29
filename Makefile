@@ -82,7 +82,7 @@ RELEASE := v$(VERSION)
 # --------------------------------------------------
 # 🐙 Github Build Settings
 # --------------------------------------------------
-GITHUB_USER := "jcook3701"
+GITHUB_USER := "cookscodeinc"
 GITHUB_REPO := $(GITHUB_USER)/$(PROJECT_NAME)
 # --------------------------------------------------
 # 📁 Build Directories

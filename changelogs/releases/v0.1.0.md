@@ -29,6 +29,7 @@
 - Complete registry-driven toolchain integration
 - Consolidate template hooks and conditional scaffolding
 - Complete starter scaffolding and toolchain validation
+- Refresh shared documentation architecture
 
 ### 🐛 Fixed
 
@@ -474,3 +475,6 @@ fix: modernize CLA, restore Makefile compatibility and patch Faraday
 - Merge pull request #103 from jcook3701/feat-037
 
 fix: standardize shared CLA generation and runtime compatibility
+- Merge pull request #105 from jcook3701/feat-038
+
+feat: refresh shared documentation architecture
