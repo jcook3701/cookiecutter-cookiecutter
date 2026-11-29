@@ -39,10 +39,6 @@ def run_post_generation(
     template_sources: dict[str, str] | None = None,
 ) -> None:
     """Create selected scaffolds, render documentation and run requested targets."""
-    if os.getenv("CI"):
-        return
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    os.environ["COOKIECUTTER_HOOKS"] = "true"
     prepare_scaffold(context, generator=generator)
     if generator or context.get("changelog") == "git-cliff":
         generate_cliff_changelog_dirs()
@@ -50,6 +46,10 @@ def run_post_generation(
         generate_ansible_dirs()
         if context.get("changelog") == "antsibull":
             Path("changelogs/fragments").mkdir(parents=True, exist_ok=True)
+    if os.getenv("CI"):
+        return
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    os.environ["COOKIECUTTER_HOOKS"] = "true"
     generate_docs_templates(context, template_sources=template_sources)
     for command in get_make_cmds(context):
         make(command)

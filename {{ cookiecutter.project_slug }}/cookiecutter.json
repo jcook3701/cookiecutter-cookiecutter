@@ -46,6 +46,11 @@
   "__python": {
     "package_name": "{{ cookiecutter.project_slug }}",
     "project_name": "{{ cookiecutter.project_slug }}",
+    "pytest": null,
+    "build": null,
+    "cookiecutter": null,
+    "pre_commit": false,
+    "cookiecutter_project_upgrader": true,
     "target_version": "py{{ cookiecutter.python_version|replace('.', '') }}",
     "keywords": [
       "python3",
@@ -56,42 +61,42 @@
   },
 {% endraw %}
   "__gcc": {
-    "cmake": false,
+    "cmake": null,
     "cppcheck": false,
     "clang_format": false,
-    "ctest": false,
+    "ctest": null,
     "gdb": false,
     "cpack": false
   },
   "__ruby": {
-    "bundler": false,
-    "rake": false,
-    "rspec": false,
+    "bundler": null,
+    "rake": null,
+    "rspec": null,
     "rubocop": false
   },
   "__rust": {
-    "built_in": false,
+    "built_in": null,
     "git_cliff": true
   },
   "__typescript": {
     "built_in": false,
     "eslint": false,
-    "npm": false,
+    "npm": null,
     "prettier": false,
     "storybook": false,
-    "tsc": false,
+    "tsc": null,
     "typedoc": false,
     "vitest": false
   },
   "__ansible": {
-    "galaxy": false,
+    "galaxy": null,
     "lint": false,
     "molecule": false
   },
   "_ros2": {
     "ament_lint_common": false,
     "bloom": false,
-    "colcon": false,
+    "colcon": null,
     "rosdep": false
   },
   "__tools": {
@@ -122,6 +127,8 @@
     "documentation",
     "python",
     "ros2",
+    "ruby",
+    "rust",
     "typescript"
   ],
   "__meta": {
@@ -134,8 +141,8 @@
     "post_gen_make_cmds": {
       "python-install": true,
       "git-init": true,
-      "pre-commit-init": true,
-      "changelog": true,
+      "pre-commit-init": false,
+      "changelog": false,
       "build-docs": false
     }
   },

@@ -141,7 +141,7 @@ def test_default_tools_remain_opt_in(
     # Keep the legacy import contract for the existing child template Makefiles.
     assert (root / ".cookiecutter_includes/make/__init__.j2").is_file()
     data = json.loads((root / "cookiecutter.json").read_text(encoding="utf-8"))
-    assert data["__gcc"]["cmake"] is False
+    assert data["__gcc"]["cmake"] is None
     assert data["__tools"]["docker"] is False
 
 

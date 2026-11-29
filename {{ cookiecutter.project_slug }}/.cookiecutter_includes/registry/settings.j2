@@ -18,6 +18,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
 
+{%- set source_dir = "hooks" if cookiecutter._is_template_generator | default(true)
+    else {"ansible": "plugins", "ruby": "lib", "documentation": "docs"}.get(cookiecutter.template_type, "src") -%}
 {%- set settings = {
     "project": {
         "_title": "Build Settings",
@@ -44,7 +46,7 @@
         "_title": "Build Directories",
         "_icon": "📁",
         "root":          {"val": "$(CURDIR)", "label": "PROJECT_ROOT"},
-        "src":           {"val": "$(PROJECT_ROOT)/hooks",                       "label": "SRC_DIR"},
+        "src":           {"val": "$(PROJECT_ROOT)/" ~ source_dir,               "label": "SRC_DIR"},
         "test":          {"val": "$(PROJECT_ROOT)/tests",              "label": "TEST_DIR"},
         "changelog":     {"val": "$(PROJECT_ROOT)/changelogs",         "label": "CHANGELOG_DIR"},
         "docs":          {"val": "$(PROJECT_ROOT)/docs",               "label": "DOCS_DIR"}
