@@ -61,7 +61,7 @@ jobs:
           bundler-cache: true # Runs "bundle install" and caches gems automatically
           working-directory: ./docs/jekyll
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Build with Jekyll site in /docs/jekyll
         run: make jekyll
         env:
