@@ -154,7 +154,8 @@
     "jinja2.ext.do",
     "jinja2.ext.loopcontrols",
     "jinja2_time.TimeExtension",
-    "jinja2.ext.debug"
+    "jinja2.ext.debug",
+    "cookiecutter_template_source.TemplateSourceExtension"
   ],
   "_jinja2_env_vars": {
     "lstrip_blocks": true,

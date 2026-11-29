@@ -41,6 +41,7 @@
 - *(lint)* Fixed djlint errors.
 - *(jinja2)* Removed _reg.j2 files.  Not needed anymore.
 - Modernize CLA and restore Makefile compatibility
+- *(security)* Patch Faraday vulnerabilities
 
 ### ⚙️  Miscellaneous
 
@@ -466,3 +467,6 @@ chore(deps): consolidate Dependabot dependency updates
 - Merge pull request #98 from jcook3701/feat-035
 
 feat: complete starter scaffolding and toolchain validation
+- Merge pull request #101 from jcook3701/feat-036
+
+fix: modernize CLA, restore Makefile compatibility and patch Faraday

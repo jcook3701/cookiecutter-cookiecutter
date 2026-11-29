@@ -18,12 +18,15 @@
 
 """Verify that second-stage projects contain the selected, usable scaffold."""
 
+import hashlib
 import json
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 from starter_fixture import bake_generator, bake_starter
 
@@ -115,3 +118,94 @@ def test_explicit_tool_choices(
         )
         assert f"{engine} run --rm " in result.stdout
         assert "--rm -it" not in result.stdout
+
+
+def test_relative_template_source(
+    starter_generator: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A generated template resolves its source when invoked with a relative path."""
+    monkeypatch.setenv("CI", "true")
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "cookiecutter",
+            ".",
+            "--no-input",
+            "--output-dir",
+            str(tmp_path),
+            "project_name=relative-starter",
+            "template_type=python",
+        ],
+        cwd=starter_generator,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    project = tmp_path / "relative-starter"
+    assert (project / "Makefile").is_file()
+    assert (project / "src/relative_starter/__init__.py").is_file()
+    assert not (project / ".git").exists()
+
+
+def assert_cla_policy(project: Path, branch: str) -> None:
+    """Verify the generated workflow is bound to the actual agreement."""
+    data = (project / "cla/v2/agreement.md").read_bytes()
+    digest = hashlib.sha1(
+        f"blob {len(data)}\0".encode() + data, usedforsecurity=False
+    ).hexdigest()
+    workflow = yaml.safe_load((project / ".github/workflows/cla.yml").read_text())
+    steps = workflow["jobs"]["CLAAssistant"]["steps"]
+    assert digest in steps[0]["run"]
+    assert "CLA_AGREEMENT_BLOB_SHA" not in steps[0]["run"]
+    assert steps[0]["env"]["AGREEMENT_BRANCH"] == branch
+    options = steps[-1]["with"]
+    assert options["branch"] == branch
+    assert options["path-to-signatures"] == "cla/v2/signatures.json"
+    assert options["path-to-document"].endswith(f"/blob/{branch}/cla/v2/agreement.md")
+    assert options["custom-pr-sign-comment"].encode() in data
+    assert (project / "cla/v2/privacy.md").is_file()
+    assert not (project / "cla/v2/signatures.json").exists()
+
+
+def test_generated_cla_policy(
+    starter_generator: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify parent and second-stage CLA output without generated website docs."""
+    monkeypatch.setenv("CI", "true")
+    assert_cla_policy(starter_generator, "main")
+    project = bake_starter(
+        starter_generator,
+        tmp_path,
+        "python",
+        company="Cook's Code, Inc.",
+        github_org="cookscodeinc",
+        _default_branch="master",
+    )
+    assert_cla_policy(project, "master")
+    agreement = (project / "cla/v2/agreement.md").read_text()
+    assert "an agreement with Cook's Code, Inc." in agreement
+    workflow = yaml.safe_load((project / ".github/workflows/cla.yml").read_text())
+    allowlist = workflow["jobs"]["CLAAssistant"]["steps"][-1]["with"]["allowlist"]
+    assert "cookscodeinc-bot" in allowlist.split(",")
+
+
+def test_dco_remains_separate(
+    starter_generator: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DCO selections must not create CLA agreements or signature records."""
+    monkeypatch.setenv("CI", "true")
+    project = bake_starter(
+        starter_generator,
+        tmp_path,
+        "python",
+        contribution_model="DCO",
+    )
+    assert not (project / "cla").exists()
+    assert not (project / ".github/workflows/cla.yml").exists()

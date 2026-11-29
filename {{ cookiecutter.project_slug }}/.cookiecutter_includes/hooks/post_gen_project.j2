@@ -50,7 +50,9 @@ def main() -> None:
     context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
     # The includes belong to the template repository, not necessarily to
     # the rendered project. Cookiecutter supplies its source directory.
-    source = Path(context["_repo_dir"]) / ".cookiecutter_includes" / "hooks"
+    template_root = Path(json.loads(r'{{ template_source_path() | tojson }}'))  # fmt: skip
+    source = template_root / ".cookiecutter_includes" / "hooks"
+    sys.path.insert(0, str(template_root))
     {% endraw %}
     if not (source / "post_gen_logic" / "runtime.py").is_file():
         raise RuntimeError("Shared Cookiecutter hook runtime is missing.")

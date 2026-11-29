@@ -42,7 +42,7 @@
         "pre_cmd": "rm -rf $(" ~ s.cookie.render_dir.label ~ ")",
         "modes": {
             "render": {
-                "args": ". --no-input --output-dir $(" ~ s.cookie.render_dir.label ~ ") --overwrite-if-exists --keep-project-on-failure",
+                "args": "\"$(PROJECT_ROOT)\" --no-input --output-dir $(" ~ s.cookie.render_dir.label ~ ") --overwrite-if-exists --keep-project-on-failure",
                 "start_msg": "🍪 Rendering project from initial cookiecutter template...",
                 "end_msg": "✅ Finished project render!"
             }
@@ -62,7 +62,7 @@ COOKIECUTTER := $(ACTIVATE) && cookiecutter
 render-cookiecutter:
 	$(AT)echo "🍪 Rendering project from initial cookiecutter template..."
 	$(AT)rm -rf $(RENDERED_COOKIE_DIR)
-	$(AT)$(COOKIECUTTER) . --no-input \
+	$(AT)$(COOKIECUTTER) "$(PROJECT_ROOT)" --no-input \
 		--output-dir $(RENDERED_COOKIE_DIR) \
 		--overwrite-if-exists \
 		--keep-project-on-failure

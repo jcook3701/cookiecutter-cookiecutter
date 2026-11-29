@@ -79,7 +79,7 @@ LANGUAGES = {
         "tests/test_bake_project.py": "cookiecutter/test.py.j2",
     },
 }
-DEFAULT_TOOLS = {
+DEFAULT_TOOLS: dict[str, dict[str, tuple[str, ...]]] = {
     "__python": {
         "pytest": ("python", "cookiecutter"),
         "build": ("python",),
