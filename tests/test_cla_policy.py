@@ -52,8 +52,7 @@ def test_signature_initialization(case: str, tmp_path: Path) -> None:
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
     ).hexdigest()
     mock = tmp_path / "gh"
-    mock.write_text(
-        """#!/bin/bash
+    mock_script = """#!/bin/bash
 set -eu
 echo "$*" >> "$CALLS"
 case "$*" in
@@ -74,7 +73,7 @@ case "$*" in
   *) exit 99 ;;
 esac
 """
-    )
+    mock.write_text(mock_script)
     mock.chmod(0o700)
     calls = tmp_path / "calls"
     env = {
