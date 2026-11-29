@@ -1,6 +1,6 @@
 # post_gen_project.py for cookiecutter-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -18,13 +18,15 @@
 
 import json
 import os
+import sys
 
-from nutrimatic.core import make
-from nutrimatic.hooks.post_gen_logic import (
-    generate_cliff_changelog_dirs,
-    generate_docs_templates,
-    get_make_cmds,
-)
+PROJECT_ROOT = os.path.abspath(os.curdir)
+INCLUDES_PATH = os.path.join(PROJECT_ROOT, ".cookiecutter_includes", "hooks")
+
+if INCLUDES_PATH not in sys.path:
+    sys.path.insert(0, INCLUDES_PATH)
+
+from post_gen_logic.runtime import run_post_generation  # noqa: E402
 
 
 def main() -> None:
@@ -33,18 +35,8 @@ def main() -> None:
     if os.getenv("CI"):
         print("⚙️  Detected CI environment — skipping GitHub Docs generation.")
         return
-    os.environ["COOKIECUTTER_HOOKS"] = "true"
-
-    # Access cookiecutter context safely
-    context = json.loads("""{{ cookiecutter | jsonify }}""")
-    generate_docs_templates(context)
-    generate_cliff_changelog_dirs()
-
-    # Run make commands to get project seeded
-    make_cmds: list[str] = get_make_cmds(context)
-
-    for cmd in make_cmds:
-        make(cmd)
+    context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
+    run_post_generation(context, generator=True)
 
 
 if __name__ == "__main__":

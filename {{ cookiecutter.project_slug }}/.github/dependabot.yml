@@ -1,0 +1,17 @@
+---
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+{% if cookiecutter.add_github_docs | default(true) %}
+  - package-ecosystem: "bundler"
+    directory: "/docs/jekyll"
+    schedule:
+      interval: "weekly"
+{% endif %}
