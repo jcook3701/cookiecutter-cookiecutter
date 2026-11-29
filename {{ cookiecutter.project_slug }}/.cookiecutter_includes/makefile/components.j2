@@ -56,7 +56,7 @@
             {%- for suffix in group_meta.supported_targets -%}
                 {%- set sub_targets = [] -%}
                 {%- for tool in ns.active_tools -%}
-                    {%- if tool.config.group.id == group_meta.id and tool.config.id.endswith("-" ~ suffix) -%}
+                    {%- if tool.config.group.id == group_meta.id and tool.config.aggregate and tool.config.aggregate_suffix == suffix -%}
                         {%- do sub_targets.append(tool.config.id) -%}
                     {%- endif -%}
                 {%- endfor -%}
@@ -68,7 +68,12 @@
 
         {%- elif mode == "phony" -%}
             {%- for suffix in group_meta.supported_targets -%}
-                {%- do outputs.append(group_meta.id ~ "-" ~ suffix) -%}
+                {%- for tool in ns.active_tools if tool.config.group.id == group_meta.id
+                    and tool.config.aggregate and tool.config.aggregate_suffix == suffix -%}
+                    {%- if loop.first -%}
+                        {%- do outputs.append(group_meta.id ~ "-" ~ suffix) -%}
+                    {%- endif -%}
+                {%- endfor -%}
             {%- endfor -%}
         {%- endif -%}
 

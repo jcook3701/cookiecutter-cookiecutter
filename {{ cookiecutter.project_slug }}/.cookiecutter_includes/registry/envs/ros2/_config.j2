@@ -24,9 +24,9 @@
 
 {%- set ros2_map = {
     "AMENT_LINT": ros_settings.ament_lint_common | default(false),
-    "BLOOM": ros_settings.bloom | default(false),
+    "BLOOM_RELEASE": ros_settings.bloom | default(false),
     "COLCON": ros_settings.colcon | default(false),
-    "ROSDEP": ros_settings.rosdep | default(false)
+    "ROSDEP_INSTALL": ros_settings.rosdep | default(false)
 } -%}
 
 {%- set validate = debug.validate_features(ros2_map, "ros2/_config.j2") -%}

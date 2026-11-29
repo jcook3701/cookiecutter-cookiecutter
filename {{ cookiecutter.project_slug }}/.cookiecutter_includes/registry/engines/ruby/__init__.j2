@@ -33,6 +33,8 @@
             ns (namespace): Global project namespace.
     #}
 
+    {%- set bundler = {} -%}
+    {%- do _built_in.get_config(ns.pkg_groups, ns.settings, bundler) -%}
     {%- set jekyll = {} -%}
     {%- set rake = {} -%}
     {%- set rspec = {} -%}
@@ -44,6 +46,7 @@
     {%- do _rubocop.get_config(ns.pkg_groups, ns.settings, rubocop) -%}
 
     {%- set tools_to_check = [
+        bundler,
         jekyll,
         rake,
         rspec,

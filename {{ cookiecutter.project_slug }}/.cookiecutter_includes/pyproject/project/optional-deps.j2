@@ -39,6 +39,17 @@
         {% do dev_deps.append('"galaxy-importer>=0.4"') %}
         {% do dev_deps.append('"antsibull-changelog>=0.34"') %}
     {% endif %}
+    {% if (cookiecutter.__ansible | default({})).lint | default(false) %}
+        {% do dev_deps.append('"ansible-lint"') %}
+    {% endif %}
+    {% if (cookiecutter.__ansible | default({})).molecule | default(false) %}
+        {% do dev_deps.append('"molecule"') %}
+    {% endif %}
+    {% if (cookiecutter.__ansible | default({})).galaxy | default(false) and not config.ansible %}
+        {% do dev_deps.append('"ansible-core>=2.0"') %}
+    {% endif %}
+    {% if config.tox | default(false) %}{% do dev_deps.append('"tox"') %}{% endif %}
+    {% if config.twine | default(false) %}{% do dev_deps.append('"twine"') %}{% endif %}
     {% if config.bandit %}{% do dev_deps.append('"bandit>=1.9"') %}{% endif %}
     {% if config.black %}{% do dev_deps.append('"black>=25.11"') %}{% endif %}
     {% if config.build %}{% do dev_deps.append('"build>=1.4"') %}{% endif %}
@@ -72,7 +83,7 @@
     {# Document Dependencies #}
     {% set doc_deps = [] %}
     {% if config.ansible %}{% do doc_deps.append('"ansible-autodoc>=0.5"') %}{% endif %}
-    {% if config.sphinx %}
+    {% if cookiecutter.add_sphinx_docs | default(false) %}
         {% do doc_deps.append('"sphinx>=8.0"') %}
         {% do doc_deps.append('"sphinx-rtd-theme>=3.0"') %}
         {% do doc_deps.append('"sphinx-markdown-builder>=0.6"') %}

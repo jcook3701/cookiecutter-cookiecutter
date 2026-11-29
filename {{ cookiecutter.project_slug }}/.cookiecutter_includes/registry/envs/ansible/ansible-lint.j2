@@ -36,8 +36,9 @@
         "name": "Ansible Lint",
         "icon": "🛡️",
         "group": groups.lint,
-        "command": "ansible-lint",
-        "args": settings.dirs.root.label ~ "/ansible",
+        "command": "$(ACTIVATE) && ansible-lint",
+        "args": ".",
+        "aggregate_suffix": "check",
         "start_msg": "🔍 Running Ansible Lint for best practices check...",
         "end_msg": "✅ Ansible Linting complete!",
         "description": "Best practices linter for Ansible playbooks and roles."

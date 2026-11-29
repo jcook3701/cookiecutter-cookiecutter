@@ -18,14 +18,12 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
 
-
-{%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
-
-{%- set gcc_map ={
-
+{%- set options = cookiecutter.__gcc | default({}) -%}
+{%- set features = {
+    "CMAKE": options.cmake | default(false),
+    "CPPCHECK": options.cppcheck | default(false),
+    "CLANG_FORMAT": options.clang_format | default(false),
+    "CTEST": options.ctest | default(false),
+    "GDB": options.gdb | default(false),
+    "CPACK": options.cpack | default(false)
 } -%}
-
-{%- set features = debug.validate_features(gcc_map, "gcc/_config.j2") -%}
-{% if validate == "PASS" %}
-    {% set features = gcc_map %}
-{% endif %}

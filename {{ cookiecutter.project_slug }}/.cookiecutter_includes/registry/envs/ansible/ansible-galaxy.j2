@@ -36,14 +36,15 @@
         "name": "Ansible Galaxy",
         "icon": "🌌",
         "group": groups.setup,
-        "command": "ansible-galaxy",
+        "command": "$(ACTIVATE) && ansible-galaxy",
         "modes": {
             "init": {
                 "id": "galaxy-init",
                 "name": "Ansible Galaxy Initialization",
                 "group": groups.vcs,
                 "command": "collection init",
-                "args": settings.github.user.label | lower ~ "." ~ settings.project.name.label,
+                "args": "\"$(GALAXY_COLLECTION)\"",
+                "custom_shell": "test -n \"$(GALAXY_COLLECTION)\" || { echo 'Set GALAXY_COLLECTION=namespace.name' >&2; exit 1; }; $(ANSIBLE_GALAXY) collection init \"$(GALAXY_COLLECTION)\"",
                 "description": "Initialize a new Ansible collection structure.",
                 "start_msg": "🌌 Initializing Ansible collection structure...",
                 "end_msg": "✅ Collection structure initialized!"
@@ -73,7 +74,8 @@
                 "name": "Ansible Galaxy Publish",
                 "group": groups.release,
                 "command": "collection publish",
-                "args": "*.tar.gz --api-key $(GALAXY_API_KEY)",
+                "args": "\"$(GALAXY_ARTIFACT)\"",
+                "custom_shell": "test -f \"$(GALAXY_ARTIFACT)\" || { echo 'Set GALAXY_ARTIFACT to the collection archive' >&2; exit 1; }; $(ANSIBLE_GALAXY) collection publish \"$(GALAXY_ARTIFACT)\"",
                 "description": "Upload the collection to Ansible Galaxy.",
                 "start_msg": "🚢 Publishing collection to Ansible Galaxy...",
                 "end_msg": "✅ Publishing complete!"

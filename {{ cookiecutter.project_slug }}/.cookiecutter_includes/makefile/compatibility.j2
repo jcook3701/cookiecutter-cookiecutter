@@ -99,6 +99,10 @@ pre-commit:
 	$(AT)$(MAKE) {{ target }}
 {% endif %}
 {% endfor %}
+{% if "build-package" in targets %}
+.PHONY: build
+build: build-package
+{% endif %}
 pre-release:
 	$(AT)$(MAKE) clean
 	$(AT)$(MAKE) python-install
@@ -108,5 +112,8 @@ pre-release:
 {% endif %}
 {% if "git-cliff-full" in targets %}
 	$(AT)$(MAKE) changelog
+{% endif %}
+{% if "build-package" in targets %}
+	$(AT)$(MAKE) build
 {% endif %}
 {% endmacro %}

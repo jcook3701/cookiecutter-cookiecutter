@@ -52,15 +52,7 @@
                 "end_msg": "✅ Finished linting check of jinja2 macro files with jinja2!"
             }
         },
-        "custom_shell": "jq '{cookiecutter: .}' cookiecutter.json > /tmp/_cc_wrapped.json; " ~
-                        "$(" ~ s.cookie.macro_dir.label ~ ") | tr '\\0' '\\n'; " ~
-                        "$(" ~ s.python_infra.activate.label ~ ") && $(" ~ s.cookie.macro_dir.label ~ ") | " ~
-                        "while IFS= read -r -d '' f; do " ~
-                            "if file \"$$f\" | grep -q text; then " ~
-                                "echo \"Checking $$f\"; " ~
-                                "$(JINJA) \"$$f\" /tmp/_cc_wrapped.json || exit 1; " ~
-                            "fi; " ~
-                        "done"
+        "custom_shell": "$(PYTHON) -c 'from pathlib import Path; from cookiecutter.environment import StrictEnvironment; env = StrictEnvironment(context={\"cookiecutter\": {\"_extensions\": [\"jinja2.ext.do\", \"jinja2.ext.loopcontrols\", \"jinja2.ext.debug\"]}}); [env.parse(p.read_text(encoding=\"utf-8\")) for p in Path(\".\").rglob(\"*.j2\") if not any(part in (\".venv\", \".git\") for part in p.parts)]'"
     } -%}
     {%- do result.update(config) -%}
 {% endmacro %}

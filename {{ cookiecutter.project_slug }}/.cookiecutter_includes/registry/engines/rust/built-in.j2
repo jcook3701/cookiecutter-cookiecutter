@@ -53,6 +53,7 @@
             },
             "lint": {
                 "id": "clippy",
+                "aggregate_suffix": "check",
                 "name": "Clippy",
                 "group": groups.lint,
                 "command": "clippy",
@@ -63,6 +64,7 @@
             },
             "format": {
                 "id": "rustfmt",
+                "aggregate_suffix": "fix",
                 "name": "Rustfmt",
                 "group": groups.format,
                 "command": "fmt",
@@ -73,6 +75,7 @@
             },
             "test": {
                 "id": "cargo-test",
+                "aggregate_suffix": "run",
                 "name": "Cargo Test",
                 "group": groups.test,
                 "command": "test",

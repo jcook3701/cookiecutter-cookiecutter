@@ -17,3 +17,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
+
+{%- import '.cookiecutter_includes/registry/utils.j2' as utils with context -%}
+{%- import '.cookiecutter_includes/registry/engines/python/cookiecutter.j2' as tool with context -%}
+{% macro get_active_tools(ns) -%}
+    {%- if ns.features.envs.cookiecutter.COOKIECUTTER and not ns.features.engines.python.COOKIECUTTER -%}
+        {%- set config = {} -%}
+        {%- do tool.get_config(ns.pkg_groups, ns.settings, config) -%}
+        {{- utils.register_tool(ns, config) -}}
+    {%- endif -%}
+{%- endmacro %}

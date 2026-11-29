@@ -43,7 +43,7 @@ def main() -> None:
     os.environ["COOKIECUTTER_HOOKS"] = "true"
 
     # Access cookiecutter context safely
-    context = json.loads("""{{ cookiecutter | jsonify }}""")
+    context = json.loads({{cookiecutter | jsonify | tojson}})
     generate_docs_templates(context)
     generate_cliff_changelog_dirs()
 

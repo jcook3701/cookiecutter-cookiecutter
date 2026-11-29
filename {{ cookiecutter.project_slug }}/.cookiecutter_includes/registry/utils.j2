@@ -18,55 +18,53 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
 
-{% macro register_tool(ns, tool_cfg) %}
-    {#
-        Registers a tool and its sub-modes into the global active_tools list.
-        Standardizes the schema to ensure 'group' is ALWAYS a dictionary.
-
-        Args:
-            ns (namespace): The global project namespace.
-            tool_cfg (dict): The tool configuration dictionary.
-    #}
-    {%- if tool_cfg.modes is defined -%}
-        {# 1. HANDLE DICTIONARY MODES (Ruff, Black, etc.) #}
-        {%- if tool_cfg.modes is mapping -%}
-            {%- for m_id, m_cfg in tool_cfg.modes.items() -%}
-                {# Fallback: Mode Group -> Parent Tool Group -> Info Group #}
-                {%- set target_group = m_cfg.group | default(tool_cfg.group) | default(ns.pkg_groups.info) -%}
-
-                {%- do ns.active_tools.append({
-                    "parent_id": tool_cfg.id,
-                    "parent_group": tool_cfg.group,
-                    "parent_description": tool_cfg.description,
-                    "config": {
-                        "id": tool_cfg.id ~ "-" ~ m_id,
-                        "name": m_cfg.name | default(tool_cfg.name ~ " (" ~ m_id ~ ")"),
-                        "group": target_group,
-                        "command": tool_cfg.command,
-                        "args": m_cfg.args | default(''),
-                        "custom_shell": m_cfg.custom_shell | default(''),
-                        "start_msg": m_cfg.start_msg | default('Running ' ~ tool_cfg.id ~ ' ' ~ m_id),
-                        "end_msg": m_cfg.end_msg | default(tool_cfg.id ~ ' ' ~ m_id ~ ' complete!'),
-                        "description": m_cfg.description | default(tool_cfg.description)
-                    }
-                }) -%}
-            {%- endfor -%}
-
-        {# 2. HANDLE LIST MODES (Docker, Cargo, Ansible-Galaxy) #}
-        {%- elif tool_cfg.modes is iterable -%}
-            {%- for mode in tool_cfg.modes -%}
-                {# Standardize the entry to ensure downstream macros see 'config' #}
-                {%- do ns.active_tools.append({
-                    "parent_id": tool_cfg.id,
-                    "config": mode
-                }) -%}
-            {%- endfor -%}
-        {%- endif -%}
-
-    {# 3. HANDLE SINGLE TOOLS (Bandit, Pytest) #}
-    {%- else -%}
-        {%- do ns.active_tools.append({
-            "config": tool_cfg
-        }) -%}
+{% macro register_mode(ns, tool, mode, mode_id) -%}
+    {%- set parent_group = tool.group | default(ns.pkg_groups.info) -%}
+    {%- set group = mode.group | default(parent_group) -%}
+    {%- set parent_group = ns.pkg_groups[parent_group] if parent_group is string else parent_group -%}
+    {%- set group = ns.pkg_groups[group] if group is string else group -%}
+    {%- set target = mode.id | default(tool.id ~ "-" ~ mode_id if mode_id else tool.id) -%}
+    {%- set prefix = mode.command | default("") if mode_id else "" -%}
+    {%- set args = (prefix ~ " " ~ (mode.args | default(""))) | trim -%}
+    {%- set entry = {
+        "parent_id": tool.id,
+        "parent_group": parent_group,
+        "parent_description": tool.description,
+        "config": {
+            "id": target,
+            "name": mode.name | default(tool.name ~ (" (" ~ mode_id ~ ")" if mode_id else "")),
+            "group": group,
+            "command": tool.command,
+            "args": args,
+            "custom_shell": mode.custom_shell | default(tool.custom_shell | default("")),
+            "requires": mode.requires | default([]),
+            "aggregate": mode.aggregate | default(true),
+            "aggregate_suffix": mode.aggregate_suffix | default(mode_id),
+            "version_args": tool.version_args | default("--version"),
+            "start_msg": mode.start_msg | default(target),
+            "end_msg": mode.end_msg | default(target ~ " complete!"),
+            "description": mode.description | default(tool.description)
+        }
+    } -%}
+    {%- set existing = ns.active_tools | selectattr("config.id", "equalto", target) | list -%}
+    {%- if not existing -%}
+        {%- do ns.active_tools.append(entry) -%}
+    {%- elif existing[0] != entry -%}
+        {%- set error = {} -%}
+        {{ error["Duplicate registry target: " ~ target] }}
     {%- endif -%}
-{% endmacro %}
+{%- endmacro %}
+
+{% macro register_tool(ns, tool_cfg) -%}
+    {%- if tool_cfg.modes is mapping -%}
+        {%- for mode_id, mode in tool_cfg.modes.items() -%}
+            {{- register_mode(ns, tool_cfg, mode, mode_id) -}}
+        {%- endfor -%}
+    {%- elif tool_cfg.modes is defined -%}
+        {%- for mode in tool_cfg.modes -%}
+            {{- register_mode(ns, tool_cfg, mode, mode.id) -}}
+        {%- endfor -%}
+    {%- else -%}
+        {{- register_mode(ns, tool_cfg, tool_cfg, "") -}}
+    {%- endif -%}
+{%- endmacro %}

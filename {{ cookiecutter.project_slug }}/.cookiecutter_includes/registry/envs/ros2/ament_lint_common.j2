@@ -37,11 +37,11 @@
         "name": "Ament Lint",
         "icon": "🛡️",
         "group": groups.lint,
-        "command": "ament_lint_common",
-        "description": "Run standard ROS 2 linters (cppcheck, flake8, pep257, etc).",
+        "command": "colcon test",
+        "description": "Run configured ament tests in a ROS 2 workspace via Colcon.",
         "modes": {
             "check": {
-                "args": "$(" ~ s.dirs.src.label ~ ")",
+                "args": "--event-handlers console_direct+ --return-code-on-test-failure",
                 "start_msg": "🔍 Running ROS 2 standard linters via ament_lint_common...",
                 "end_msg": "✅ ROS 2 linting checks complete!"
             }

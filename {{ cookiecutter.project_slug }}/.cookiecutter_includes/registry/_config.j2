@@ -33,7 +33,7 @@
 
 {# --- LANGUAGE BOOTLOADERS --- #}
 {# This pulls in Python/TS/VCS features into ns.features #}
-{# {%- import '.cookiecutter_includes/registry/engines/gcc/_config.j2' as gcc_data with context -%} #}
+{%- import '.cookiecutter_includes/registry/engines/gcc/_config.j2' as gcc_data with context -%}
 {%- import '.cookiecutter_includes/registry/engines/python/_config.j2' as py_data with context -%}
 {%- import '.cookiecutter_includes/registry/engines/ruby/_config.j2' as ruby_data with context -%}
 {%- import '.cookiecutter_includes/registry/engines/rust/_config.j2' as rust_data with context -%}
@@ -43,7 +43,7 @@
 {%- import '.cookiecutter_includes/registry/envs/cookiecutter/_config.j2' as cookie_data with context -%}
 {%- import '.cookiecutter_includes/registry/envs/ros2/_config.j2' as ros2_data with context -%}
 {# --- TOOLS BOOTLOADERS --- #}
-{# {%- import '.cookiecutter_includes/registry/envs/docker/_config.j2' as docker_data with context -%} #}
+{%- import '.cookiecutter_includes/registry/tools/containers/_config.j2' as container_data with context -%}
 {%- import '.cookiecutter_includes/registry/tools/vcs/_config.j2' as vcs_data with context -%}
 
 {# 2. Join Settings into the Namespace #}
@@ -54,21 +54,21 @@
 
 {# 3. Join Features into the Namespace #}
 {# --- LANGUAGE Namespace Join --- #}
-{# {%- do ns.features.gcc.update(gcc_data.features) -%} #}
+{%- do ns.features.engines.gcc.update(gcc_data.features) -%}
 {%- do ns.features.engines.python.update(py_data.features) -%}
 {%- do ns.features.engines.ruby.update(ruby_data.features) -%}
 {%- do ns.features.engines.rust.update(rust_data.features) -%}
 {%- do ns.features.engines.typescript.update(ts_data.features) -%}
 {# --- ENVIRONMENT Namespace Join --- #}
 {%- do ns.features.envs.ansible.update(ansible_data.features) -%}
-{# {%-  do ns.features.envs.cookie.update(cookie_data.features) -%} #}
+{%- do ns.features.envs.cookiecutter.update(cookie_data.features) -%}
 {%- do ns.features.envs.ros2.update(ros2_data.features) -%}
 {# --- TOOLS Namespace Join --- #}
-{# {%- do ns.features.envs.docker.update(docker_data.features) -%} #}
+{%- do ns.features.tools.containers.update(container_data.features) -%}
 {%- do ns.features.tools.vcs.update(vcs_data.features) -%}
 
 {# --- LANGUAGE PARTS --- #}
-{# {%- import '.cookiecutter_includes/registry/engines/gcc/__init__.j2' as gcc with context -%} #}
+{%- import '.cookiecutter_includes/registry/engines/gcc/__init__.j2' as gcc with context -%}
 {%- import '.cookiecutter_includes/registry/engines/python/__init__.j2' as python with context -%}
 {%- import '.cookiecutter_includes/registry/engines/ruby/__init__.j2' as ruby with context -%}
 {%- import '.cookiecutter_includes/registry/engines/rust/__init__.j2' as rust with context -%}
@@ -80,11 +80,11 @@
 {%- import '.cookiecutter_includes/registry/envs/ros2/__init__.j2' as ros2 with context -%}
 
 {# --- TOOLS PARTS --- #}
-{# {%- import '.cookiecutter_includes/registry/envs/docker/__init__.j2' as docker with context -%} #}
+{%- import '.cookiecutter_includes/registry/tools/containers/__init__.j2' as containers with context -%}
 {%- import '.cookiecutter_includes/registry/tools/vcs/__init__.j2' as vcs with context -%}
 
 {# --- LANGUAGE TRIGGER --- #}
-{# {%- set _ = gcc.get_active_tools(ns) %} #}
+{%- set _ = gcc.get_active_tools(ns) -%}
 {%- set _ = python.get_active_tools(ns) -%}
 {%- set _ = ruby.get_active_tools(ns) -%}
 {%- set _ = rust.get_active_tools(ns) -%}
@@ -92,10 +92,10 @@
 
 {# --- ENVIRONMENT TRIGGER --- #}
 {%- set _ = ansible.get_active_tools(ns) -%}
-{# {%- set _ = cookie.get_active_tools(ns) -%} #}
+{%- set _ = cookie.get_active_tools(ns) -%}
 {%- set _ = ros2.get_active_tools(ns) -%}
 {# --- TOOLS TRIGGER --- #}
-{# {%- set _ = docker.get_active_tools(ns) -%} #}
+{%- set _ = containers.get_active_tools(ns) -%}
 {%- set _ = vcs.get_active_tools(ns) -%}
 
 {# Dynamically update directory settings based on user envs choice #}

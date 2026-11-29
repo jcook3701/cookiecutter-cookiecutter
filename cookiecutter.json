@@ -75,8 +75,19 @@
     "twine": false,
     "yamllint": true
   },
+  "__gcc": {
+    "cmake": false,
+    "cppcheck": false,
+    "clang_format": false,
+    "ctest": false,
+    "gdb": false,
+    "cpack": false
+  },
   "__ruby": {
-
+    "bundler": false,
+    "rake": false,
+    "rspec": false,
+    "rubocop": false
   },
   "__rust": {
     "built_in": false,
@@ -91,6 +102,17 @@
     "tsc": false,
     "typedoc": false,
     "vitest": false
+  },
+  "__ansible": {
+    "galaxy": false,
+    "lint": false,
+    "molecule": false
+  },
+  "_ros2": {
+    "ament_lint_common": false,
+    "bloom": false,
+    "colcon": false,
+    "rosdep": false
   },
   "__tools": {
     "github": true,

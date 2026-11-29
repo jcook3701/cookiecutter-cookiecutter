@@ -119,7 +119,7 @@ info-{{ config.id }}: ## Check {{ config.name }} version.
     #}
 {%- set var_name = parent_id | upper | replace("-", "_") -%}
 {%- set action -%}
-{{ config.id }}: ## {{ config.description | default("Run " ~ config.id) }}
+{{ config.id }}:{{ " " ~ (config.requires | join(" ")) if config.requires else "" }} ## {{ config.description | default("Run " ~ config.id) }}
 	$(AT)echo "Running {{ config.start_msg | default('task...') }}"
 {% if config.custom_shell != '' %}
 	$(AT){{ config.custom_shell }}

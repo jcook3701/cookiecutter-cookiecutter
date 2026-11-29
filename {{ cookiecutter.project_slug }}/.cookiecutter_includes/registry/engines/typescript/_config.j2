@@ -21,12 +21,13 @@
 {%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
 
 {%- set typescript_map = {
+    "NPM":       cookiecutter.__typescript.npm | default(false),
     "ESLINT":    cookiecutter.__typescript.eslint | default(false),
     "PRETTIER":  cookiecutter.__typescript.prettier | default(false),
     "VITEST":    cookiecutter.__typescript.vitest | default(false),
     "STORYBOOK": cookiecutter.__typescript.storybook | default(false),
     "TSC":       cookiecutter.__typescript.tsc | default(false),
-    "TYPEDOCS":  cookiecutter.__typescript.typedocs | default(false)
+    "TYPEDOC":   cookiecutter.__typescript.typedoc | default(cookiecutter.__typescript.typedocs | default(false))
 } -%}
 
 {%- set validate = debug.validate_features(typescript_map, "typescript/_config.j2") -%}

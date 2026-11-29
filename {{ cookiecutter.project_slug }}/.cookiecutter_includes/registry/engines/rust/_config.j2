@@ -22,6 +22,7 @@
 {%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
 
 {%- set rust_map ={
+    "CARGO": cookiecutter.__rust.built_in | default(false),
     "GIT_CLIFF":        cookiecutter.__rust.git_cliff | default(cookiecutter.__rust.gitcliff | default(true)),
 } -%}
 

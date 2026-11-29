@@ -41,12 +41,15 @@
         "description": "A Ruby static code analyzer (linter) and formatter.",
         "modes": {
             "lint": {
-                "args": "-A",
+                "args": "",
+                "aggregate_suffix": "check",
                 "start_msg": "🔍 Running RuboCop for Ruby static analysis...",
                 "end_msg": "✅ RuboCop check complete!"
             },
             "format": {
                 "args": "-x",
+                "group": groups.format,
+                "aggregate_suffix": "fix",
                 "start_msg": "✨ Formatting Ruby code with RuboCop...",
                 "end_msg": "🎨 Ruby formatting complete!"
             }

@@ -52,6 +52,7 @@
             },
             "run": {
                 "id": "docker-run",
+                "aggregate": false,
                 "name": "Docker Run",
                 "group": groups.test,
                 "command": "run",
@@ -62,6 +63,7 @@
             },
             "lint": {
                 "id": "hadolint",
+                "aggregate_suffix": "check",
                 "name": "Hadolint",
                 "group": groups.lint,
                 "command": "run",
@@ -74,7 +76,7 @@
                 "id": "docker-scan",
                 "name": "Docker Scan",
                 "group": groups.security,
-                "command": "scan",
+                "command": "scout cves",
                 "args": "$(" ~ s.github.repo.label ~ "):$(" ~ s.project.version.label ~ ")",
                 "description": "Scan the image for vulnerabilities.",
                 "start_msg": "🛡️ Scanning image for vulnerabilities...",
@@ -92,6 +94,7 @@
             },
             "prune": {
                 "id": "docker-prune",
+                "aggregate": false,
                 "name": "Docker Prune",
                 "group": groups.clean,
                 "command": "system prune",

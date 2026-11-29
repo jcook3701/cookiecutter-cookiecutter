@@ -37,11 +37,11 @@
         "name": "Bundler",
         "icon": "💎",
         "group": groups.setup,
-        "command": "$(" ~ s.ruby_tools.bundler.label ~ ")",
+        "command": "bundle",
         "description": "The Ruby dependency manager and environment controller.",
         "modes": {
             "install": {
-                "args": "install --path $(" ~ s.ruby_settings.bundle_path.label ~ ")",
+                "args": "config set --local path $(" ~ s.ruby_settings.bundle_path.label ~ ") && bundle install",
                 "start_msg": "💎 Installing Ruby gems into $(" ~ s.ruby_settings.bundle_path.label ~ ")...",
                 "end_msg": "✅ Gem installation complete!"
             },

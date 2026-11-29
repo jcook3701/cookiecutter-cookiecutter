@@ -42,8 +42,11 @@
     }
  } %}
 
+{%- set options = cookiecutter.__ansible | default({}) -%}
 {%- set ansible_command_map ={
-    "GALAXY":    cookiecutter.__python.ansible | default(false),
+    "ANSIBLE_GALAXY": options.galaxy | default(false) or (cookiecutter.__python.ansible | default(false)),
+    "ANSIBLE_LINT": options.lint | default(false),
+    "MOLECULE": options.molecule | default(false),
 } -%}
 
 {%- set validate = debug.validate_features(ansible_command_map, "ansible/_config.j2") -%}

@@ -36,9 +36,10 @@
         "name": "Molecule",
         "icon": "🧪",
         "group": groups.test,
-        "command": "molecule",
+        "command": "$(ACTIVATE) && molecule",
         "modes": {
             "test": {
+                "aggregate": false,
                 "args": "test --all",
                 "start_msg": "🧪 Running full Molecule test suite (lint, converge, verify)...",
                 "end_msg": "✅ Molecule tests passed!"

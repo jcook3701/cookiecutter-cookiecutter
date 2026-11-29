@@ -41,6 +41,7 @@
         "description": "Generate release metadata for the ROS buildfarm.",
         "modes": {
             "release": {
+                "id": "bloom-release",
                 "args": "--rosdistro " ~ cookiecutter.ros_distro | default('humble') ~ " " ~
                         "--track " ~ cookiecutter.ros_distro | default('humble') ~ " " ~
                         "$(" ~ s.project.name.label ~ ")",
