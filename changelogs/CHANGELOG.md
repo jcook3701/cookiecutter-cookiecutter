@@ -27,6 +27,7 @@
 - Unknown
 - Stabilize registry-driven template generation
 - Complete registry-driven toolchain integration
+- Consolidate template hooks and conditional scaffolding
 
 ### 🐛 Fixed
 
@@ -453,3 +454,6 @@ Feat 031 (#77)
 - Merge pull request #82 from jcook3701/develop
 
 Feat 032 (#81)
+- Merge pull request #83 from jcook3701/feat-033
+
+Feat 033
