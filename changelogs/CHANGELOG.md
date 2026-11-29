@@ -45,6 +45,7 @@
 - Modernize CLA and restore Makefile compatibility
 - *(security)* Patch Faraday vulnerabilities
 - Standardize shared CLA generation and runtime compatibility
+- Preserve branch protections with dedicated CLA storage
 
 ### ⚙️  Miscellaneous
 
