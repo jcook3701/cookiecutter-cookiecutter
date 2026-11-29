@@ -20,12 +20,12 @@
 
 {%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
 
-{%- set vcs_map = {
-    "GIT":    true,
-    "GITHUB": true
+{%- set vcs_command_map = {
+    "GIT":    cookiecutter.__tools.git | default(true),
+    "GITHUB": cookiecutter.__tools.github | default(true)
 } -%}
 
-{%- set validate = debug.validate_features(vcs_map, "vcs/_config.j2") -%}
+{%- set validate = debug.validate_features(vcs_command_map, "vcs/_config.j2") -%}
 {% if validate == "PASS" %}
-    {% set features = vcs_map %}
+    {% set features = vcs_command_map %}
 {% endif %}

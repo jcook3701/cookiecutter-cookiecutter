@@ -18,5 +18,10 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
 
+{%- import '.cookiecutter_includes/registry/features.j2' as _features_data with context -%}
+{%- import '.cookiecutter_includes/registry/groups.j2' as _groups_data with context -%}
+{%- import '.cookiecutter_includes/registry/settings.j2' as _settings_data with context -%}
 
-{%- -%}
+{% set features_data = _features_data %}
+{% set groups_data = _groups_data %}
+{% set settings_data = _settings_data %}

@@ -1,5 +1,5 @@
 {#
-# makefile/envs/docker/_config.j2 for cookiecutter-cookiecutter
+# makefile/envs/cookiecutter/__init__.j2 for cookiecutter-cookiecutter
 #
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
@@ -17,17 +17,3 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
-
-
-{%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
-
-{%- set docker_settings = cookiecutter.__docker | default({}) -%}
-
-{%- set docker_map ={
-    "DOCKER":    docker_settings.enabled | default(false),
-} -%}
-
-{%- set validate = debug.validate_features(docker_map, "docker/_config.j2") -%}
-{% if validate == "PASS" %}
-    {% set features = docker_map %}
-{% endif %}

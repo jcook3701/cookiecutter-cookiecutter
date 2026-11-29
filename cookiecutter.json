@@ -94,7 +94,9 @@
   },
   "__tools": {
     "github": true,
-    "git": true
+    "git": true,
+    "docker": false,
+    "podman": false
   },
   "ga_tracking": "G-C7PWLWSHB9",
   "github_org": null,

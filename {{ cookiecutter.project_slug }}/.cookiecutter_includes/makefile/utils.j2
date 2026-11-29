@@ -121,7 +121,11 @@ info-{{ config.id }}: ## Check {{ config.name }} version.
 {%- set action -%}
 {{ config.id }}: ## {{ config.description | default("Run " ~ config.id) }}
 	$(AT)echo "Running {{ config.start_msg | default('task...') }}"
+{% if config.custom_shell != '' %}
+	$(AT){{ config.custom_shell }}
+{% else %}
 	$(AT)$({{ var_name }}) {{ config.args | default('') }}
+{% endif %}
 	$(AT)echo "{{ config.end_msg | default('Task complete!') }}"
 {%- endset -%}
 	{{- action }}

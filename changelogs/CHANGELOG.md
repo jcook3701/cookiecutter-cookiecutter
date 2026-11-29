@@ -4,6 +4,38 @@
 
 ## [unreleased]
 
+### 🚀 Added
+
+- *(build)* Build appears to be working now.
+- *(git)* Added git attributes file to hopefully ignore updating specific files after they have been created. (#9)
+- *(fix)* General fixes for template to ensure proper upgrade functionality. (#13)
+- *(issues)* Setup issue templates. (#22)
+- *(makefile)* Huge makefile update.  This won't build at the moment.
+- *(makefile)* Makefile template updates.  won't build just yet but very close.
+- *(jinja)* Makefile template renders now! Still needs work.
+- *(jinja2)* Building and looks like passing lint checks.
+- *(jinja)* This builds and the jinja config files are working!
+- *(jinja)* Makefile configuration setup works! Move this out of makefile!  This will work for entire project.
+- *(jinja)* Created a jinja2 settings registry to manage templates.
+- *(jinja)* Jinja registry is looking good.
+- *(jinja)* Major registry update.  Almost able to build makefile for any tool/env.
+- *(jinja)* Jinja registry fixes.  Am now mostly able to build command variables and command actions for Makefile.
+- *(jinja2)* Makefile template built from registry almost working.
+- *(jinja2)* Makefile template upgrade.
+- *(jinja)* Large update for Makefile build.  Moved nutri-matic hooks into project to make this easier to manage.
+- *(jinja2)* Added ruby engine to support jekyll.  Add other ruby tools as well.
+
+### 🐛 Fixed
+
+- *(build)* Updates to template pre-commit to auto build docs on commit and fix to project upgrader command. (#7)
+- *(template)* Fixed git auto remove to ignore all readme files on merge.
+- *(changelogs)* Removed changelogs make command from running during post hook generation scripts.
+- *(issues)* Fixes and updates to issue templates.  Added developer only template to avoid having to fill out user forms for each project task.
+- *(upgrader)* Minor fix for project description within the upgrader file.
+- *(makefile)* File restructure. This should allow for future language updates.
+- *(lint)* Fixed djlint errors.
+- *(jinja2)* Removed _reg.j2 files.  Not needed anymore.
+
 ### ⚙️  Miscellaneous
 
 - *(init)* Project init.
@@ -418,34 +450,3 @@ Feat 031 (#77)
 - Merge pull request #82 from jcook3701/develop
 
 Feat 032 (#81)
-
-### 🐛 Fixed
-
-- *(build)* Updates to template pre-commit to auto build docs on commit and fix to project upgrader command. (#7)
-- *(template)* Fixed git auto remove to ignore all readme files on merge.
-- *(changelogs)* Removed changelogs make command from running during post hook generation scripts.
-- *(issues)* Fixes and updates to issue templates.  Added developer only template to avoid having to fill out user forms for each project task.
-- *(upgrader)* Minor fix for project description within the upgrader file.
-- *(makefile)* File restructure. This should allow for future language updates.
-- *(lint)* Fixed djlint errors.
-- *(jinja2)* Removed _reg.j2 files.  Not needed anymore.
-
-### 🚀 Added
-
-- *(build)* Build appears to be working now.
-- *(git)* Added git attributes file to hopefully ignore updating specific files after they have been created. (#9)
-- *(fix)* General fixes for template to ensure proper upgrade functionality. (#13)
-- *(issues)* Setup issue templates. (#22)
-- *(makefile)* Huge makefile update.  This won't build at the moment.
-- *(makefile)* Makefile template updates.  won't build just yet but very close.
-- *(jinja)* Makefile template renders now! Still needs work.
-- *(jinja2)* Building and looks like passing lint checks.
-- *(jinja)* This builds and the jinja config files are working!
-- *(jinja)* Makefile configuration setup works! Move this out of makefile!  This will work for entire project.
-- *(jinja)* Created a jinja2 settings registry to manage templates.
-- *(jinja)* Jinja registry is looking good.
-- *(jinja)* Major registry update.  Almost able to build makefile for any tool/env.
-- *(jinja)* Jinja registry fixes.  Am now mostly able to build command variables and command actions for Makefile.
-- *(jinja2)* Makefile template built from registry almost working.
-- *(jinja2)* Makefile template upgrade.
-- *(jinja)* Large update for Makefile build.  Moved nutri-matic hooks into project to make this easier to manage.

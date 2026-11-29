@@ -22,12 +22,10 @@
 {# EXPLICIT EXPORT: This makes ns available to debug.j2 and others #}
 {%- set ns = ns -%}
 
-
 {%- import '.cookiecutter_includes/registry/settings.j2' as settings_data with context -%}
 {# {%- import '.cookiecutter_includes/registry/features.j2' as features with context -%} #}
 {%- import '.cookiecutter_includes/registry/features.j2' as build_data with context -%}
 {%- import '.cookiecutter_includes/registry/groups.j2' as pkg_groups_data with context -%}
-
 
 {%- do ns.active_sections.build.update(build_data.features) -%}
 {%- do ns.settings.update(settings_data.settings) -%}
@@ -42,10 +40,10 @@
 {%- import '.cookiecutter_includes/registry/engines/typescript/_config.j2' as ts_data with context -%}
 {# --- ENVIRONMENT BOOTLOADERS --- #}
 {%- import '.cookiecutter_includes/registry/envs/ansible/_config.j2' as ansible_data with context -%}
-{%- import '.cookiecutter_includes/registry/envs/docker/_config.j2' as docker_data with context -%}
+{%- import '.cookiecutter_includes/registry/envs/cookiecutter/_config.j2' as cookie_data with context -%}
 {%- import '.cookiecutter_includes/registry/envs/ros2/_config.j2' as ros2_data with context -%}
-
 {# --- TOOLS BOOTLOADERS --- #}
+{# {%- import '.cookiecutter_includes/registry/envs/docker/_config.j2' as docker_data with context -%} #}
 {%- import '.cookiecutter_includes/registry/tools/vcs/_config.j2' as vcs_data with context -%}
 
 {# 2. Join Settings into the Namespace #}
@@ -55,16 +53,18 @@
 {# {%- do ns.settings.update(ts_data.settings) -%} #}
 
 {# 3. Join Features into the Namespace #}
+{# --- LANGUAGE Namespace Join --- #}
 {# {%- do ns.features.gcc.update(gcc_data.features) -%} #}
 {%- do ns.features.engines.python.update(py_data.features) -%}
 {%- do ns.features.engines.ruby.update(ruby_data.features) -%}
 {%- do ns.features.engines.rust.update(rust_data.features) -%}
 {%- do ns.features.engines.typescript.update(ts_data.features) -%}
-
+{# --- ENVIRONMENT Namespace Join --- #}
 {%- do ns.features.envs.ansible.update(ansible_data.features) -%}
-{%- do ns.features.envs.docker.update(docker_data.features) -%}
+{# {%-  do ns.features.envs.cookie.update(cookie_data.features) -%} #}
 {%- do ns.features.envs.ros2.update(ros2_data.features) -%}
-
+{# --- TOOLS Namespace Join --- #}
+{# {%- do ns.features.envs.docker.update(docker_data.features) -%} #}
 {%- do ns.features.tools.vcs.update(vcs_data.features) -%}
 
 {# --- LANGUAGE PARTS --- #}
@@ -76,10 +76,11 @@
 
 {# --- ENVIRONMENT PARTS --- #}
 {%- import '.cookiecutter_includes/registry/envs/ansible/__init__.j2' as ansible with context -%}
-{%- import '.cookiecutter_includes/registry/envs/docker/__init__.j2' as docker with context -%}
+{%- import '.cookiecutter_includes/registry/envs/cookiecutter/__init__.j2' as cookie with context -%}
 {%- import '.cookiecutter_includes/registry/envs/ros2/__init__.j2' as ros2 with context -%}
 
 {# --- TOOLS PARTS --- #}
+{# {%- import '.cookiecutter_includes/registry/envs/docker/__init__.j2' as docker with context -%} #}
 {%- import '.cookiecutter_includes/registry/tools/vcs/__init__.j2' as vcs with context -%}
 
 {# --- LANGUAGE TRIGGER --- #}
@@ -91,12 +92,13 @@
 
 {# --- ENVIRONMENT TRIGGER --- #}
 {%- set _ = ansible.get_active_tools(ns) -%}
-{%- set _ = docker.get_active_tools(ns) -%}
+{# {%- set _ = cookie.get_active_tools(ns) -%} #}
 {%- set _ = ros2.get_active_tools(ns) -%}
 {# --- TOOLS TRIGGER --- #}
+{# {%- set _ = docker.get_active_tools(ns) -%} #}
 {%- set _ = vcs.get_active_tools(ns) -%}
 
-{# Dynamically add optional paths based on user choices #}
+{# Dynamically update directory settings based on user envs choice #}
 {%- if cookiecutter.add_sphinx_docs -%}
     {%- do ns.settings.dirs.update({"sphinx": {"val": "$(DOCS_DIR)/sphinx", "label": "SPHINX_DIR" }}) -%}
 {%- endif -%}
@@ -112,7 +114,6 @@
 {# For example cookiecutter-cookiecutter generates python3-cookiecutter which generates python3 projects. #}
 {# TODO: This is an error!!!!! #}
 {%- do ns.settings.dirs.update({"hooks": {"val": "$(PROJECT_ROOT)/hooks", "label": "HOOKS_DIR" },}) -%}
-
 
 {%- do ns.features.sub.update({
     "SPHINX": cookiecutter.add_sphinx_docs,
