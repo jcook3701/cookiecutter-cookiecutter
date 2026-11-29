@@ -52,9 +52,9 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 [project.urls]
-Homepage = "https://jcook3701.github.io/cookiecutter-cookiecutter"
-Repository = "https://github.com/jcook3701/cookiecutter-cookiecutter"
-Documentation = "https://jcook3701.github.io/cookiecutter-cookiecutter"
+Homepage = "https://cookscodeinc.github.io/cookiecutter-cookiecutter"
+Repository = "https://github.com/cookscodeinc/cookiecutter-cookiecutter"
+Documentation = "https://cookscodeinc.github.io/cookiecutter-cookiecutter"
 [project.optional-dependencies]
 dev = [
   "black>=25.11",

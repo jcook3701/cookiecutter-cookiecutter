@@ -11,29 +11,29 @@
 
 **Utilizes:**  
 The **{{ site.title }}** depends on the following repositories for its documentation and sub-features.  
-* [Github docs](https://github.com/jcook3701/github-docs-cookiecutter) cookiecutter template generation.
+* [Github docs](https://github.com/cookscodeinc/github-docs-cookiecutter) cookiecutter template generation.
 * [Nutri-Matic](https://github.com/jcook3701/nutri-matic) cookiecutter utilities for streamlining development and utilization of Cookiecutter templates.
-<!-- * [Sphinx docs](https://github.com/jcook3701/sphinx-cookiecutter) template generation. -->
+<!-- * [Sphinx docs](https://github.com/cookscodeinc/sphinx-cookiecutter) template generation. -->
 
 **Maintains:**  
 The **{{ site.title }}** is used to maintain the build and ci/cd structure for the following projects.  
-* [github-docs-cookiecutter](https://github.com/jcook3701/github-docs-cookiecutter) Github docs cookiecutter template generation.  
-* [sphinx-cookiecutter](https://github.com/jcook3701/sphinx-cookiecutter) sphinx cookiecutter template generation.  
-* [ansible-galaxy-cookiecutter](https://github.com/jcook3701/ansible-galaxy-cookiecutter) Ansible Galaxy cookiecutter template + integration with Github docs cookiecutter template generation.  
-* [python3-cookiecutter](https://github.com/jcook3701/python3-cookiecutter) Python3 cookiecutter template project + Github docs cookiecutter template generation + Sphinx docs cookiecutter template generation.  
+* [github-docs-cookiecutter](https://github.com/cookscodeinc/github-docs-cookiecutter) Github docs cookiecutter template generation.
+* [sphinx-cookiecutter](https://github.com/cookscodeinc/sphinx-cookiecutter) sphinx cookiecutter template generation.
+* [ansible-galaxy-cookiecutter](https://github.com/cookscodeinc/ansible-galaxy-cookiecutter) Ansible Galaxy cookiecutter template + integration with Github docs cookiecutter template generation.
+* [python3-cookiecutter](https://github.com/cookscodeinc/python3-cookiecutter) Python3 cookiecutter template project + Github docs cookiecutter template generation + Sphinx docs cookiecutter template generation.
 <!-- * [typescript-cookiecutter](https://github.com/jcook3701/typescript-cookiecutter) Typescript cookiecutter template project + Github docs cookiecutter template generation.  -->
 
 ***
 
 **CI/CD Check List:**
 
-* ![dependency-check](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/dependency-check.yml/badge.svg)
-* ![format-check](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/format-check.yml/badge.svg)
-* ![lint-check](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/lint-check.yml/badge.svg)
-* ![security-audit](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/security-audit.yml/badge.svg)
-* ![spellcheck](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/spellcheck.yml/badge.svg)
-* ![tests](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/tests.yml/badge.svg)
-* ![typecheck](https://github.com/jcook3701/cookiecutter-cookiecutter/actions/workflows/typecheck.yml/badge.svg)
+* ![dependency-check](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/dependency-check.yml/badge.svg)
+* ![format-check](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/format-check.yml/badge.svg)
+* ![lint-check](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/lint-check.yml/badge.svg)
+* ![security-audit](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/security-audit.yml/badge.svg)
+* ![spellcheck](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/spellcheck.yml/badge.svg)
+* ![tests](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/tests.yml/badge.svg)
+* ![typecheck](https://github.com/cookscodeinc/cookiecutter-cookiecutter/actions/workflows/typecheck.yml/badge.svg)
 
 ***
 
@@ -43,7 +43,7 @@ The **{{ site.title }}** is used to maintain the build and ci/cd structure for t
 **Note:** [Nutri-Matic](https://github.com/jcook3701/nutri-matic) is needed in active python environment.  
 
 ```shell
-$ cookiecutter git@github.com:jcook3701/cookiecutter-cookiecutter.git \
+$ cookiecutter git@github.com:cookscodeinc/cookiecutter-cookiecutter.git \
     --no-input \
     project_name="test-project" \
     description="Cookiecutter test project."
@@ -52,7 +52,7 @@ $ cookiecutter git@github.com:jcook3701/cookiecutter-cookiecutter.git \
 **Example 2:** Pull from develop branch.  
 
 ```shell
-$ cookiecutter git@github.com:jcook3701/cookiecutter-cookiecutter.git \
+$ cookiecutter git@github.com:cookscodeinc/cookiecutter-cookiecutter.git \
     --checkout develop \
      --no-input \
     project_name="test-project" \
