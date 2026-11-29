@@ -43,11 +43,13 @@
         "exclude": "--force-exclude '$(" ~ s.cookie.template_dir.label ~ ")/pyproject.toml'",
         "modes": {
             "lint-check": {
+                "aggregate_suffix": "check",
                 "args": "check --config pyproject.toml $(" ~ s.dirs.src.label ~ ") $(" ~ s.dirs.test.label ~ ")",
                 "start_msg": "🔍 Running Ruff style and logic check...",
                 "end_msg": "✅ Finished Ruff check of Python code!"
             },
             "lint-fix": {
+                "aggregate_suffix": "fix",
                 "args": "check --config pyproject.toml --fix $(" ~ s.dirs.src.label ~ ") $(" ~ s.dirs.test.label ~ ")",
                 "start_msg": "🛠️  Applying Ruff automated fixes...",
                 "end_msg": "✨ Ruff fixes applied successfully!"

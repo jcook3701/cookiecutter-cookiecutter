@@ -143,8 +143,7 @@ info-{{ config.id }}: ## Check {{ config.name }} version.
             child_ids (list): The list of specific targets to execute.
     #}
 {%- set group_action -%}
-{{ group_meta.id }}-{{ suffix }}: ## Run all {{ group_meta.label }} {{ suffix }} tasks ({{ child_ids | join(', ') }}).
-	$(AT)$(MAKE) {{ child_ids | join(' ') }}
+{{ group_meta.id }}-{{ suffix }}: {{ child_ids | join(' ') }} ## Run all {{ group_meta.label }} {{ suffix }} tasks.
 {% endset -%}
 	{{- group_action }}
 {%- endmacro -%}

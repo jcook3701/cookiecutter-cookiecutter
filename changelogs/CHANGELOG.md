@@ -28,6 +28,7 @@
 - Stabilize registry-driven template generation
 - Complete registry-driven toolchain integration
 - Consolidate template hooks and conditional scaffolding
+- Complete starter scaffolding and toolchain validation
 
 ### 🐛 Fixed
 
@@ -39,6 +40,7 @@
 - *(makefile)* File restructure. This should allow for future language updates.
 - *(lint)* Fixed djlint errors.
 - *(jinja2)* Removed _reg.j2 files.  Not needed anymore.
+- Modernize CLA and restore Makefile compatibility
 
 ### ⚙️  Miscellaneous
 
@@ -461,3 +463,6 @@ Feat 033
 - Merge pull request #96 from jcook3701/feat-034
 
 chore(deps): consolidate Dependabot dependency updates
+- Merge pull request #98 from jcook3701/feat-035
+
+feat: complete starter scaffolding and toolchain validation
