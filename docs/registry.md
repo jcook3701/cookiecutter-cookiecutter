@@ -9,6 +9,8 @@ The source registry is under
 `{{ cookiecutter.project_slug }}/.cookiecutter_includes/registry/`.
 The Makefile renderer is under the adjacent `makefile/` directory.
 
+![Registry-driven architecture](jekyll/assets/images/registry-architecture.svg)
+
 ## Registry contract
 
 - `_config.j2` assembles settings, feature flags and groups.
@@ -52,6 +54,24 @@ and publishing require explicit `GALAXY_COLLECTION` and `GALAXY_ARTIFACT`
 values, respectively. ROS 2 commands require a configured ROS environment.
 Docker Scout requires the appropriate Docker plugin.
 
+## Shared hooks and conditional scaffolding
+
+The parent and newly generated child templates use the same local
+`hooks/post_gen_logic/runtime.py` lifecycle in the shared include directory.
+Generator repositories retain their own Git-Cliff release history and nested
+template directory, while project scaffolding follows the selected template type.
+
+The shared runtime seeds missing README and directory scaffolds for Python,
+C/C++, TypeScript, ROS2, documentation and Cookiecutter projects. Ansible
+projects retain their roles, playbooks, plugins and test layout. Existing
+files are not replaced by scaffold defaults. Specialized templates still
+supply language manifests and application-specific source files.
+
+Nested Jekyll and Sphinx generation uses independent temporary directories.
+Existing nonempty documentation is preserved. Failed generation is reported
+rather than silently treated as success. Nutri-Matic remains available for
+README generation and specialized child templates that have not migrated.
+
 ## Safe execution and upgrades
 
 Group targets run only registered compatible modes. Interactive containers,
@@ -72,5 +92,8 @@ Tests cover default and optional tool selection, legacy Makefile targets,
 exact generated command lines, dependencies, aggregate boundaries, raw macro
 preservation and isolated local hook initialization. Toolchain command tests
 use Make dry runs; the Jinja parser and local initialization hooks are
-executed directly. No release, container or infrastructure operation runs in
+executed directly. Two-stage generation covers seven project types. Nested
+documentation tests verify preservation of existing content. Disposable
+fixtures also exercise actual CMake, CTest, npm and Galaxy build commands.
+No publication, container lifecycle or infrastructure operation runs in
 these tests.

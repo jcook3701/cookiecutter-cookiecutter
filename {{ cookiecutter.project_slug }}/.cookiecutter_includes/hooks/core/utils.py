@@ -16,17 +16,15 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import logging
 from pathlib import Path
 
-from core.config import ensure_config
-from core.logger import setup_logging
-
-cfg = ensure_config()  # loads singleton config
-logger = setup_logging(cfg)  # loads singleton logger
+logger = logging.getLogger(__name__)
 
 
-def make_dirs(dirs: list[str], project_dir: Path = Path.cwd()) -> None:
+def make_dirs(dirs: list[str], project_dir: Path | None = None) -> None:
     """Generate project directories"""
+    project_dir = project_dir or Path.cwd()
     for d in dirs:
         dir_path = project_dir / d
         if not dir_path.exists():

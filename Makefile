@@ -309,8 +309,8 @@ security:
 # --------------------------------------------------
 dependency-check:
 	$(AT)echo "🧬 Checking dependency issues..."
-	$(AT)$(DEPTRY) --pep621-dev-dependency-groups dev,docs \
-		 $(SRC_DIR)
+	$(AT)$(DEPTRY) --optional-dependencies-dev-groups dev,docs \
+		 $(SRC_DIR) "{{ cookiecutter.project_slug }}/.cookiecutter_includes/hooks"
 	$(AT)echo "✅ Finished checking for dependency issues!"
 # --------------------------------------------------
 # 🎨 Formatting (black)

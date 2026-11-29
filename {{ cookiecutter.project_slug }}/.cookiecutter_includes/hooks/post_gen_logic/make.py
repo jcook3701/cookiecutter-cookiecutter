@@ -16,13 +16,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import logging
 from typing import Any
 
-from core.config import ensure_config
-from core.logger import setup_logging
-
-cfg = ensure_config()  # loads singleton config
-logger = setup_logging(cfg)  # loads singleton logger
+logger = logging.getLogger(__name__)
 
 
 def get_make_cmds(context: dict[str, Any]) -> list[str]:

@@ -27,7 +27,7 @@ def main() -> None:
     if os.getenv("CI"):
         print("⚙️  Detected CI environment — skipping GitHub Docs generation.")
         return
-    context = json.loads({{cookiecutter | jsonify | tojson}})
+    context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
     if not isinstance(context, dict):
         raise ValueError("Cookiecutter context must be an object.")
 

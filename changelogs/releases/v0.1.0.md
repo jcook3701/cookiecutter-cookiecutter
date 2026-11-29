@@ -26,6 +26,7 @@
 - *(jinja2)* Added ruby engine to support jekyll.  Add other ruby tools as well.
 - Unknown
 - Stabilize registry-driven template generation
+- Complete registry-driven toolchain integration
 
 ### 🐛 Fixed
 

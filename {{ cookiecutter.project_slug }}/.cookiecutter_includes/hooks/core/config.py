@@ -17,20 +17,19 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import json
+import logging
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import ValidationError
-
-from core.logger import setup_logging
 from models import DEFAULT_CONFIG, CLIConfig
+from pydantic import ValidationError
 
 CONFIG_EXT = ".yml"
 CONFIG_PATH = Path.home() / ".config" / "nutri-matic" / f"config{CONFIG_EXT}"
 
-logger = setup_logging(DEFAULT_CONFIG)
+logger = logging.getLogger(__name__)
 
 
 def _read_config(path: Path) -> dict[str, Any]:

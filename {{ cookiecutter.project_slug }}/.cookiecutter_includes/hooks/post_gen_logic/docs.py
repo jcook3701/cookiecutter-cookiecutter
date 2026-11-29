@@ -16,20 +16,22 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import logging
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from cookiecutter.main import cookiecutter
 
-from core.config import ensure_config
-from core.logger import setup_logging
-
-cfg = ensure_config()  # loads singleton config
-logger = setup_logging(cfg)  # loads singleton logger
+logger = logging.getLogger(__name__)
 
 
-def generate_docs_templates(context: dict[str, Any]) -> None:
+def generate_docs_templates(
+    context: dict[str, Any],
+    *,
+    template_sources: dict[str, str] | None = None,
+) -> None:
     """Generate one or more documentation templates inside docs/"""
     if context.get("_is_sub_template"):
         logger.debug("Skipping docs generation inside sub-template")
@@ -37,9 +39,7 @@ def generate_docs_templates(context: dict[str, Any]) -> None:
 
     project_dir = Path.cwd()
     docs_dir = project_dir / "docs"
-    tmp_dir = docs_dir / "_tmp_docs"
-
-    tmp_dir.mkdir(parents=True, exist_ok=True)
+    template_sources = template_sources or {}
 
     project_name = context.get("package_name") or context.get("project_name")
 
@@ -61,6 +61,7 @@ def generate_docs_templates(context: dict[str, Any]) -> None:
         "github_org": context.get("github_org"),
         "template_type": context.get("template_type"),
         "_is_sub_template": True,
+        "_default_branch": context.get("_default_branch"),
     }
 
     templates = {
@@ -82,7 +83,7 @@ def generate_docs_templates(context: dict[str, Any]) -> None:
             },
         },
         "sphinx": {
-            "enabled": context.get("add_sphinx_docs", True),
+            "enabled": context.get("add_sphinx_docs", False),
             "name": "Sphinx",
             "repo": "jcook3701/sphinx-cookiecutter",
             "target": docs_dir / "sphinx",
@@ -92,7 +93,7 @@ def generate_docs_templates(context: dict[str, Any]) -> None:
         },
     }
 
-    for _key, cfg in templates.items():
+    for key, cfg in templates.items():
         if not cfg.get("enabled", True):
             logger.info(f"🚫 Skipping {cfg['name']} docs (disabled)")
             continue
@@ -103,37 +104,27 @@ def generate_docs_templates(context: dict[str, Any]) -> None:
         extra_ctx = cfg["extra_ctx"]
 
         logger.info(f"📦 Generating {name} docs from {repo} → {target}")
-        try:
-            if target.exists() and any(target.iterdir()):
-                logger.info(f"⏭️ Skipping {name}: {target} already exists.")
-                continue
+        if target.exists() and any(target.iterdir()):
+            logger.info("Skipping existing documentation: %s", target)
+            continue
 
-            # Bake template into temp directory
-            cookiecutter(
-                f"https://github.com/{repo}.git",
-                no_input=True,
-                extra_context=extra_ctx,
-                output_dir=tmp_dir,
-            )
-
-            # Find the generated folder (Cookiecutter creates a subfolder automatically)
-            subdirs = [d for d in tmp_dir.iterdir() if d.is_dir()]
-            if not subdirs:
-                logger.info(f"⚠️  No generated directory found for {name}")
-                continue
-
-            generated_dir = subdirs[0]
-
-            shutil.move(generated_dir, target)
-
-            # Clean up tmp
-            for d in tmp_dir.iterdir():
-                if d.is_dir():
-                    shutil.rmtree(d)
-
-            logger.info(f"✅ {name} Docs generated in {target}")
-
-        except Exception as e:
-            logger.info(f"⚠️  Skipping {name} Docs generation: {e}")
-
-        logger.info("🎉 All documentation templates generated successfully!")
+        docs_dir.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".cookiecutter-docs-", dir=docs_dir) as work:
+            source = template_sources.get(key, f"https://github.com/{repo}.git")
+            generated = Path(
+                cookiecutter(
+                    source,
+                    no_input=True,
+                    extra_context={k: v for k, v in extra_ctx.items() if v is not None},
+                    output_dir=work,
+                )
+            ).resolve()
+            if not generated.is_dir() or not generated.is_relative_to(
+                Path(work).resolve()
+            ):
+                raise RuntimeError(f"Invalid documentation output: {generated}")
+            if target.exists():
+                # A concurrent creator must not be overwritten.
+                target.rmdir()
+            shutil.move(str(generated), str(target))
+            logger.info("Documentation generated in %s", target)

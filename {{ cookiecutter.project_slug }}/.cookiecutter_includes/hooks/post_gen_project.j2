@@ -41,43 +41,26 @@
 
 import json
 import os
-
-from nutrimatic.core import make
-from nutrimatic.hooks.post_gen_logic import (
-    {% if changelog == "antsibull" %}
-    generate_ansible_dirs,
-    {% elif changelog == "git-cliff" %}
-    generate_cliff_changelog_dirs,
-    {% endif %}
-    generate_docs_templates,
-    get_make_cmds,
-)
+import sys
+from pathlib import Path
 
 
 def main() -> None:
-    """Cookiecutter Post Generation Scripts"""
-    # Detect CI (e.g. GitHub Actions, GitLab CI, etc.)
+    """Run the shared post-generation lifecycle."""
     if os.getenv("CI"):
-        print("⚙️  Detected CI environment — skipping GitHub Docs generation.")
         return
     {%- raw %}
-    os.environ["COOKIECUTTER_HOOKS"] = "true"
-
-    # Access cookiecutter context safely
-    context = json.loads({{ cookiecutter | jsonify | tojson }})
+    context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
+    # The includes belong to the template repository, not necessarily to
+    # the rendered project. Cookiecutter supplies its source directory.
+    source = Path(context["_repo_dir"]) / ".cookiecutter_includes" / "hooks"
     {% endraw %}
-    generate_docs_templates(context)
-    {% if changelog == "antsibull" %}
-    generate_ansible_dirs()
-    {% elif changelog == "git-cliff" %}
-    generate_cliff_changelog_dirs()
-    {% endif %}
+    if not (source / "post_gen_logic" / "runtime.py").is_file():
+        raise RuntimeError("Shared Cookiecutter hook runtime is missing.")
+    sys.path.insert(0, str(source))
+    from post_gen_logic.runtime import run_post_generation
 
-    # Run make commands to get project seeded
-    make_cmds: list[str] = get_make_cmds(context)
-
-    for cmd in make_cmds:
-        make(cmd)
+    run_post_generation(context)
 
 
 if __name__ == "__main__":

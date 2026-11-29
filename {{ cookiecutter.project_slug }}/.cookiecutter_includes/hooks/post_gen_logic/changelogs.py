@@ -16,12 +16,11 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from core.config import ensure_config
-from core.logger import setup_logging
+import logging
+
 from core.utils import make_dirs
 
-cfg = ensure_config()  # loads singleton config
-logger = setup_logging(cfg)  # loads singleton logger
+logger = logging.getLogger(__name__)
 
 
 def generate_cliff_changelog_dirs() -> None:
