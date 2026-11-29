@@ -23,6 +23,9 @@ REQUIRED_TARGETS = (
     "toml-lint-check",
     "yaml-lint-check",
     "lint-check",
+    "lint-fix",
+    "list-folders",
+    "jinja2-lint-check",
     "spellcheck",
     "typecheck",
     "test",
@@ -90,6 +93,18 @@ def test_generated_makefile_compatibility(
         )
         assert completed.returncode == 0, (target, completed.stdout, completed.stderr)
         assert not completed.stderr
+        if target == "lint-check":
+            for command in ("djlint", "-m ruff check", "tomllint", "-m yamllint"):
+                assert command in completed.stdout
+            assert completed.stdout.count("cookiecutter . --no-input") == 1
+        if target == "security":
+            assert "pip-audit" in completed.stdout
+            assert "-m bandit" in completed.stdout
+        if target == "lint-fix":
+            assert "-m ruff check --config pyproject.toml --fix" in completed.stdout
+            assert "--reformat" not in completed.stdout
+        if target == "jinja2-lint-check":
+            assert "StrictEnvironment" in completed.stdout
         if target == "project-upgrade":
             assert "--merge-now false --push-template-branch-changes false" in (
                 completed.stdout

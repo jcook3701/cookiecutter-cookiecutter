@@ -18,6 +18,10 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #}
 
+{% macro syntax_command() -%}
+    {{- "$(PYTHON) -c 'from pathlib import Path; from cookiecutter.environment import StrictEnvironment; env = StrictEnvironment(context={\"cookiecutter\": {\"_extensions\": [\"jinja2.ext.do\", \"jinja2.ext.loopcontrols\", \"jinja2.ext.debug\"]}}); [env.parse(p.read_text(encoding=\"utf-8\")) for p in Path(\".\").rglob(\"*.j2\") if not any(part in (\".venv\", \".git\") for part in p.parts)]'" -}}
+{%- endmacro %}
+
 {% macro get_config(groups, settings, result) %}
     {#
         Provides the configuration dictionary for the Jinja2 CLI tool.
@@ -42,6 +46,7 @@
         "description": "CLI for rendering Jinja2 templates; used here for strict syntax validation.",
         "modes": {
             "lint-check": {
+                "aggregate_suffix": "check",
                 "args": "--strict " ~
                         "--extension=cookiecutter.extensions.JsonifyExtension " ~
                         "--extension=cookiecutter.extensions.RandomStringExtension " ~
@@ -52,7 +57,7 @@
                 "end_msg": "✅ Finished linting check of jinja2 macro files with jinja2!"
             }
         },
-        "custom_shell": "$(PYTHON) -c 'from pathlib import Path; from cookiecutter.environment import StrictEnvironment; env = StrictEnvironment(context={\"cookiecutter\": {\"_extensions\": [\"jinja2.ext.do\", \"jinja2.ext.loopcontrols\", \"jinja2.ext.debug\"]}}); [env.parse(p.read_text(encoding=\"utf-8\")) for p in Path(\".\").rglob(\"*.j2\") if not any(part in (\".venv\", \".git\") for part in p.parts)]'"
+        "custom_shell": syntax_command()
     } -%}
     {%- do result.update(config) -%}
 {% endmacro %}

@@ -349,17 +349,7 @@ djlint-lint-fix:
 
 # Deprecated for cookiecutter projects (USE: djlint-lint-check)
 jinja2-lint-check:
-	$(AT)echo "🔍 jinja2 lint..."
-	$(AT)jq '{cookiecutter: .}' cookiecutter.json > /tmp/_cc_wrapped.json
-	$(AT)$(JINJA_FILE_LIST) | tr '\0' '\n'
-	$(AT)$(ACTIVATE) && $(JINJA_FILE_LIST) | \
-		while IFS= read -r -d '' f; do \
-			if file "$$f" | grep -q text; then \
-				echo "Checking $$f"; \
-				$(JINJA) "$$f" /tmp/_cc_wrapped.json || exit 1; \
-			fi; \
-		done
-	$(AT)echo "✅ Finished linting check of jinja2 macro files with jinja2!"
+	$(AT)$(PYTHON) -c 'from pathlib import Path; from cookiecutter.environment import StrictEnvironment; env = StrictEnvironment(context={"cookiecutter": {"_extensions": ["jinja2.ext.do", "jinja2.ext.loopcontrols", "jinja2.ext.debug"]}}); [env.parse(p.read_text(encoding="utf-8")) for p in Path(".").rglob("*.j2") if not any(part in (".venv", ".git") for part in p.parts)]'
 
 ruff-lint-check:
 	$(AT)echo "🔍 Running ruff linting..."

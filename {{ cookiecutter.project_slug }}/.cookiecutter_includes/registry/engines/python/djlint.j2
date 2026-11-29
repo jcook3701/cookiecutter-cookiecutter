@@ -42,11 +42,14 @@
         "ci_safe": true,
         "modes": {
             "lint-check": {
+                "aggregate_suffix": "check",
                 "args": "$(" ~ s.dirs.root.label ~ ") --lint --profile=jinja",
                 "start_msg": "🔍 Running djLint style check on Jinja2 templates...",
                 "end_msg": "✅ Finished linting check of jinja2 macro files with djlint!"
             },
             "lint-fix": {
+                "aggregate_suffix": "fix",
+                "aggregate": false,
                 "args": "$(" ~ s.dirs.root.label ~ ") --reformat",
                 "start_msg": "✨ Reformatting Jinja2 templates with djLint...",
                 "end_msg": "🎨 djLint reformat complete!"
