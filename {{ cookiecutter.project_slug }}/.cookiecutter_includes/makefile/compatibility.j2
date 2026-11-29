@@ -2,6 +2,8 @@
 SPDX-License-Identifier: AGPL-3.0-or-later #}
 {% macro actions(ns) %}
 {%- set targets = ns.active_tools | map(attribute="config") | map(attribute="id") | list %}
+{%- set is_generator = cookiecutter._is_template_generator | default(true) %}
+{%- set has_tests = ns.active_tools | map(attribute="config") | selectattr("group.id", "equalto", "test") | selectattr("aggregate") | selectattr("aggregate_suffix", "equalto", "run") | list | length > 0 %}
 # --------------------------------------------------
 # Compatibility targets (existing CI, hooks and project commands)
 # --------------------------------------------------
@@ -57,7 +59,7 @@ spellcheck: spelling-check
 .PHONY: typecheck
 typecheck: typing-check
 {% endif %}
-{% if "pytest-run" in targets %}
+{% if "pytest-run" in targets or (not is_generator and has_tests) %}
 .PHONY: test
 test: test-run
 {% endif %}
@@ -88,13 +90,13 @@ release:
 {% endif %}
 # Keep setup and checks sequential even when make is invoked with -j.
 all: python-install
-{% for target, enabled in [("lint-check", targets | select("in", ["ruff-lint-check", "yamllint-check", "djlint-lint-check", "tomllint-check"]) | list | length > 0), ("typecheck", "mypy-check" in targets), ("spellcheck", "codespell-check" in targets), ("test", "pytest-run" in targets), ("build-docs", "jekyll-build" in targets or cookiecutter.add_sphinx_docs)] %}
+{% for target, enabled in [("lint-check", targets | select("in", ["ruff-lint-check", "yamllint-check", "djlint-lint-check", "tomllint-check"]) | list | length > 0), ("typecheck", "mypy-check" in targets), ("spellcheck", "codespell-check" in targets), ("test", "pytest-run" in targets or (not is_generator and has_tests)), ("build-docs", "jekyll-build" in targets or cookiecutter.add_sphinx_docs)] %}
 {% if enabled %}
 	$(AT)$(MAKE) {{ target }}
 {% endif %}
 {% endfor %}
 pre-commit:
-{% for target, enabled in [("test", "pytest-run" in targets), ("security", "pip-audit-run" in targets), ("dependency-check", "deptry-check" in targets), ("format-fix", "black-fix" in targets), ("lint-check", targets | select("in", ["ruff-lint-check", "yamllint-check", "djlint-lint-check", "tomllint-check"]) | list | length > 0), ("spellcheck", "codespell-check" in targets), ("typecheck", "mypy-check" in targets)] %}
+{% for target, enabled in [("test", "pytest-run" in targets or (not is_generator and has_tests)), ("security", "pip-audit-run" in targets), ("dependency-check", "deptry-check" in targets), ("format-fix", "black-fix" in targets), ("lint-check", targets | select("in", ["ruff-lint-check", "yamllint-check", "djlint-lint-check", "tomllint-check"]) | list | length > 0), ("spellcheck", "codespell-check" in targets), ("typecheck", "mypy-check" in targets)] %}
 {% if enabled %}
 	$(AT)$(MAKE) {{ target }}
 {% endif %}

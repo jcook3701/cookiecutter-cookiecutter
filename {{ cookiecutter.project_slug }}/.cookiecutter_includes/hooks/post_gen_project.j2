@@ -40,15 +40,12 @@
     {%- set changelog = cookiecutter.changelog %}
 
 import json
-import os
 import sys
 from pathlib import Path
 
 
 def main() -> None:
     """Run the shared post-generation lifecycle."""
-    if os.getenv("CI"):
-        return
     {%- raw %}
     context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
     # The includes belong to the template repository, not necessarily to

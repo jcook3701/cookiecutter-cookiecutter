@@ -31,10 +31,6 @@ from post_gen_logic.runtime import run_post_generation  # noqa: E402
 
 def main() -> None:
     """Cookiecutter Post Generation Scripts"""
-    # Detect CI (e.g. GitHub Actions, GitLab CI, etc.)
-    if os.getenv("CI"):
-        print("⚙️  Detected CI environment — skipping GitHub Docs generation.")
-        return
     context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
     run_post_generation(context, generator=True)
 

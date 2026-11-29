@@ -30,7 +30,7 @@
                 "args": "build -t $(GITHUB_REPO):$(VERSION) ."
             },
             "run": {
-                "args": "run --rm -it $(GITHUB_REPO):$(VERSION)"
+                "args": "run $(CONTAINER_RUN_ARGS) $(GITHUB_REPO):$(VERSION)"
             },
             "push": {
                 "args": "push $(GITHUB_REPO):$(VERSION)"

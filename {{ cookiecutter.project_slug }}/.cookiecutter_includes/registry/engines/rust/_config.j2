@@ -23,7 +23,7 @@
 
 {%- set rust_map ={
     "CARGO": cookiecutter.__rust.built_in | default(false),
-    "GIT_CLIFF":        cookiecutter.__rust.git_cliff | default(cookiecutter.__rust.gitcliff | default(true)),
+    "GIT_CLIFF":        (cookiecutter.__rust.git_cliff | default(cookiecutter.__rust.gitcliff | default(true))) and ((cookiecutter._is_template_generator | default(true)) or cookiecutter.changelog == "git-cliff"),
 } -%}
 
 {%- set validate = debug.validate_features(rust_map, "rust/_config.j2") -%}

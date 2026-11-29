@@ -43,8 +43,8 @@
             "run": {
                 "args": "--context-file $(" ~ s.dirs.docs.label ~ ")/cookiecutter_input.json " ~
                         "--upgrade-branch main --merge-now false --push-template-branch-changes false " ~
-                        "-e 'cookiecutter.json' " ~
-                        "-e '$(" ~ s.cookie.template_dir.label ~ ")'",
+                        ("-e 'cookiecutter.json' -e '$(" ~ s.cookie.template_dir.label ~ ")'"
+                            if cookiecutter._is_template_generator | default(true) else ""),
                 "start_msg": "🍪 Upgrading project from initial cookiecutter template...",
                 "end_msg": "✅ Finished project upgrade!"
             }

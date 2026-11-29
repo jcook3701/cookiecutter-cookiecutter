@@ -27,7 +27,8 @@
         "description": "CTest project commands.",
         "modes": {
             "run": {
-                "args": "--test-dir build --output-on-failure"
+                "args": "--test-dir build --output-on-failure",
+                "requires": ["cmake-build"] if cookiecutter.__gcc.cmake | default(false) else []
             }
         }
     } -%}

@@ -56,7 +56,7 @@
                 "name": "Docker Run",
                 "group": groups.test,
                 "command": "run",
-                "args": "--rm -it $(" ~ s.github.repo.label ~ "):$(" ~ s.project.version.label ~ ")",
+                "args": "$(CONTAINER_RUN_ARGS) $(" ~ s.github.repo.label ~ "):$(" ~ s.project.version.label ~ ")",
                 "description": "Run the container locally for testing.",
                 "start_msg": "🚀 Starting local Docker container...",
                 "end_msg": "🛑 Container stopped."
