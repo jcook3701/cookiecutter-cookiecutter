@@ -52,6 +52,7 @@
 - Update shared dependency versions
 - Complete shared dependency updates
 - Correct documentation preview permissions
+- Standardize generated CLA workflow configuration
 
 ### ⚙️  Miscellaneous
 
@@ -527,3 +528,6 @@ chore: Reconcile production branch history
 - Merge pull request #115 from cookscodeinc/feat-043
 
 feat: Add containerized documentation preview
+- Merge pull request #117 from cookscodeinc/feat-044
+
+fix: standardize generated CLA workflow configuration
