@@ -51,6 +51,7 @@
 - Complete CLA regression test type annotations
 - Update shared dependency versions
 - Complete shared dependency updates
+- Correct documentation preview permissions
 
 ### ⚙️  Miscellaneous
 
@@ -523,3 +524,6 @@ Promote protected CLA V2 storage
 - Merge pull request #114 from cookscodeinc/feat-042
 
 chore: Reconcile production branch history
+- Merge pull request #115 from cookscodeinc/feat-043
+
+feat: Add containerized documentation preview
