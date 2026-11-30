@@ -32,6 +32,7 @@
 - Refresh shared documentation architecture
 - Migrate repository configuration to cookscodeinc
 - Import shared spelling dictionary
+- Add containerized documentation preview
 
 ### 🐛 Fixed
 
