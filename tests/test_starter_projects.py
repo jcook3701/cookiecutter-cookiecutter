@@ -150,22 +150,28 @@ def test_relative_template_source(
     assert not (project / ".git").exists()
 
 
-def assert_cla_policy(project: Path, branch: str) -> None:
+def assert_cla_policy(project: Path) -> None:
     """Verify the generated workflow is bound to the actual agreement."""
     data = (project / "cla/v2/agreement.md").read_bytes()
     digest = hashlib.sha1(
         f"blob {len(data)}\0".encode() + data, usedforsecurity=False
     ).hexdigest()
     workflow = yaml.safe_load((project / ".github/workflows/cla.yml").read_text())
-    steps = workflow["jobs"]["CLAAssistant"]["steps"]
+    job = workflow["jobs"]["CLAAssistant"]
+    assert job["timeout-minutes"] == 5
+    steps = job["steps"]
     assert digest in steps[0]["run"]
     assert "CLA_AGREEMENT_BLOB_SHA" not in steps[0]["run"]
+    branch = "${{ github.event.repository.default_branch }}"
     assert steps[0]["env"]["AGREEMENT_BRANCH"] == branch
     options = steps[-1]["with"]
     assert options["branch"] == "cla-signatures"
     assert steps[2]["env"]["SIGNATURE_BRANCH"] == "cla-signatures"
     assert options["path-to-signatures"] == "cla/v2/signatures.json"
-    assert options["path-to-document"].endswith(f"/blob/{branch}/cla/v2/agreement.md")
+    assert options["path-to-document"] == (
+        "https://github.com/${{ github.repository }}/blob/"
+        f"{branch}/cla/v2/agreement.md"
+    )
     assert options["custom-pr-sign-comment"].encode() in data
     assert (project / "cla/v2/privacy.md").is_file()
     assert not (project / "cla/v2/signatures.json").exists()
@@ -178,7 +184,7 @@ def test_generated_cla_policy(
 ) -> None:
     """Verify parent and second-stage CLA output without generated website docs."""
     monkeypatch.setenv("CI", "true")
-    assert_cla_policy(starter_generator, "main")
+    assert_cla_policy(starter_generator)
     project = bake_starter(
         starter_generator,
         tmp_path,
@@ -187,7 +193,7 @@ def test_generated_cla_policy(
         github_org="cookscodeinc",
         _default_branch="master",
     )
-    assert_cla_policy(project, "master")
+    assert_cla_policy(project)
     agreement = (project / "cla/v2/agreement.md").read_text()
     assert "an agreement with Cook's Code, Inc." in agreement
     workflow = yaml.safe_load((project / ".github/workflows/cla.yml").read_text())
