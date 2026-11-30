@@ -32,6 +32,7 @@
 - Refresh shared documentation architecture
 - Migrate repository configuration to cookscodeinc
 - Import shared spelling dictionary
+- Add containerized documentation preview
 
 ### 🐛 Fixed
 
@@ -493,3 +494,32 @@ Preserve branch protections with dedicated CLA storage
 - Merge pull request #112 from cookscodeinc/feat-041
 
 feat: Centralize shared spelling and dependency updates
+- Merge pull request #84 from jcook3701/develop
+
+feat: integrate registry-driven template architecture
+- Merge pull request #97 from jcook3701/develop
+
+chore(deps): promote validated Dependabot updates
+- Merge pull request #99 from jcook3701/develop
+
+feat: promote validated starter projects and toolchain integration
+- Merge pull request #102 from jcook3701/develop
+
+fix: promote CLA V2, Makefile compatibility and Faraday security update
+- Initialize contribution signature storage
+- Merge pull request #104 from jcook3701/develop
+
+fix: promote shared CLA generation and compatibility corrections
+- Merge pull request #106 from jcook3701/develop
+
+feat: promote shared documentation architecture refresh
+- Merge pull request #108 from cookscodeinc/develop
+
+feat: promote organization repository configuration
+- Merge pull request #110 from cookscodeinc/develop
+
+Promote protected CLA V2 storage
+- Reconcile production branch history
+- Merge pull request #114 from cookscodeinc/feat-042
+
+chore: Reconcile production branch history
