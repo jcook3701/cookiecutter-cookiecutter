@@ -472,10 +472,16 @@ git-release:
 pre-commit: test security dependency-check format-fix lint-check spellcheck typecheck
 pre-release: clean python-install pre-commit build-docs changelog
 # Version planning is read-only. Publishing is separately authorized.
-.PHONY: release-plan package-source
+.PHONY: release-plan package-source release-prepare
 release-plan:
 	$(AT)python3 scripts/release_plan.py --baseline "$$RELEASE_BASELINE" \
 		--published-version "$$PUBLISHED_VERSION" --current-version "$(VERSION)"
+
+release-prepare:
+	$(AT)test -n "$$RELEASE_OUTPUT"
+	$(AT)$(PYTHON) scripts/release_prepare.py --baseline "$$RELEASE_BASELINE" \
+		--published-version "$$PUBLISHED_VERSION" --current-version "$(VERSION)" \
+		--output "$$RELEASE_OUTPUT"
 
 package-source:
 	$(AT)test -n "$$RELEASE_OUTPUT"
