@@ -37,6 +37,7 @@
 - Guard GitHub Release publication
 - Prepare reviewed version updates
 - Verify complete release package sets
+- Verify Python and Galaxy package adapters
 
 ### 🐛 Fixed
 
@@ -556,3 +557,6 @@ feat: prepare reviewed version updates
 - Merge pull request #129 from cookscodeinc/feat-050
 
 feat: verify complete release package sets
+- Merge pull request #131 from cookscodeinc/feat-051
+
+feat: verify Python and Galaxy package adapters

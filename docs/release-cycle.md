@@ -132,3 +132,12 @@ or publishes to any registry.
 Existing Galaxy and browser-store publication safeguards remain unchanged.
 Downstream workflows must build in a clean environment, use their required
 CI gates, and adopt the manifest contract before enabling publication.
+
+For Python adapters that maintain `docs/sphinx/conf.py`, the independent
+literal `release` field must match package metadata. The verifier parses
+the configuration without executing it. Nonliteral or ambiguous Python
+release declarations fail closed. The version preparation tool also checks
+the proposed patch using the committed adapter; independent documentation
+versions must be covered by the exact bump configuration. Galaxy projects
+whose documentation derives its version from collection metadata do not
+need a duplicate literal Sphinx release.

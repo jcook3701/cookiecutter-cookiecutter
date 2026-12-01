@@ -12,7 +12,13 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from release_plan import git, parse_version, release_plan, verify_version_fields
+from release_plan import (
+    committed_adapter,
+    git,
+    parse_version,
+    release_plan,
+    verify_version_fields,
+)
 
 
 def source(root: Path, head: str, path: str) -> str:
@@ -75,7 +81,10 @@ def prepared_patch(root: Path, plan: dict[str, Any], directory: Path) -> str:
         stdin=subprocess.DEVNULL,
     )
     after = {name: (directory / name).read_text() for name in before}
-    verify_version_fields(allowed, after.__getitem__, new)
+    kind = "source"
+    if git(root, "ls-tree", head, "--", "release-policy.json"):
+        kind = str(committed_adapter(root, head)["kind"])
+    verify_version_fields(allowed, after.__getitem__, new, kind)
     # The configured exact search/replace is the only permitted change.
     for item in files:
         name = item["filename"]
