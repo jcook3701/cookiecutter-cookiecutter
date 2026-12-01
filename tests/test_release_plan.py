@@ -5,6 +5,7 @@
 import hashlib
 import json
 import runpy
+import stat
 import subprocess
 import zipfile
 from pathlib import Path
@@ -159,3 +160,36 @@ def test_internal_symlink_allowed_external_symlink_rejected(
     head = commit(root, "test: external symlink")
     with pytest.raises(ValueError, match="Unsafe release symlink"):
         TOOLS["package_source"](root, head, "1.2.3", tmp_path / "unsafe")
+
+
+def test_internal_directory_symlink(
+    repository: tuple[Path, str], tmp_path: Path
+) -> None:
+    root, _ = repository
+    (root / "shared" / "nested").mkdir(parents=True)
+    (root / "shared" / "nested" / "file.txt").write_text("fixture")
+    (root / "template").mkdir()
+    (root / "template" / "includes").symlink_to("../shared", target_is_directory=True)
+    head = commit(root, "test: shared template directory")
+    output = tmp_path / "safe-directory"
+    TOOLS["package_source"](root, head, "1.2.3", output)
+    with zipfile.ZipFile(output / "source-v1.2.3.zip") as archive:
+        assert archive.read("template/includes") == b"../shared"
+        assert archive.read("shared/nested/file.txt") == b"fixture"
+    (root / "shared" / "nested" / "link").symlink_to("file.txt")
+    head = commit(root, "test: nested link within shared directory")
+    with pytest.raises(ValueError, match="Unsafe release symlink"):
+        TOOLS["package_source"](root, head, "1.2.3", tmp_path / "unsafe-directory")
+
+
+def test_source_zip_rejects_unsafe_link(tmp_path: Path) -> None:
+    head = "a" * 40
+    path = tmp_path / "source-v1.2.3.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.comment = head.encode("ascii")
+        info = zipfile.ZipInfo("template/link")
+        info.create_system = 3
+        info.external_attr = (stat.S_IFLNK | 0o777) << 16
+        archive.writestr(info, "../../outside")
+    with pytest.raises(ValueError, match="Unsafe release symlink"):
+        TOOLS["verify_candidate_archive"](path, head, "1.2.3", {"kind": "source"})

@@ -11,6 +11,7 @@ import io
 import json
 import posixpath
 import re
+import stat
 import subprocess
 import tarfile
 import tomllib
@@ -540,6 +541,80 @@ def verify_browser_archive(archive: zipfile.ZipFile, name: str, version: str) ->
         raise ValueError("Firefox extension identity missing")
 
 
+def safe_source_link(name: str, link: str, entries: dict[str, str]) -> None:
+    """Accept links to committed regular files or entirely regular subtrees.
+
+    Resolve only leading parent components; reject traversal through another
+    link, dangling links, cycles and links to directories containing links.
+    """
+    parts = link.split("/")
+    if (
+        not link
+        or posixpath.isabs(link)
+        or "\\" in link
+        or any(ord(char) < 32 for char in link)
+        or any(part in ("", ".") for part in parts)
+    ):
+        raise ValueError(f"Unsafe release symlink: {name}")
+    while parts and parts[0] == "..":
+        parts.pop(0)
+    if not parts or ".." in parts:
+        raise ValueError(f"Unsafe release symlink: {name}")
+    destination = posixpath.normpath(posixpath.join(posixpath.dirname(name), link))
+    if destination in (".", "..") or destination.startswith("../"):
+        raise ValueError(f"Unsafe release symlink: {name}")
+    regular = {"100644", "100755"}
+    if entries.get(destination) in regular:
+        return
+    descendants = [
+        mode for path, mode in entries.items() if path.startswith(destination + "/")
+    ]
+    if (
+        entries.get(destination, "040000") != "040000"
+        or not any(mode in regular for mode in descendants)
+        or any(mode not in regular | {"040000"} for mode in descendants)
+    ):
+        raise ValueError(f"Unsafe release symlink: {name}")
+
+
+def verify_source_zip(archive: zipfile.ZipFile, commit: str) -> None:
+    """Verify the actual archived paths and link targets, not just the tree."""
+    if archive.comment != commit.encode("ascii"):
+        raise ValueError("Archive commit provenance mismatch")
+    entries: dict[str, str] = {}
+    links: dict[str, str] = {}
+    for info in archive.infolist():
+        name = info.filename.rstrip("/")
+        if (
+            not name
+            or posixpath.isabs(name)
+            or posixpath.normpath(name) != name
+            or name in (".", "..")
+            or name.startswith("../")
+            or "\\" in name
+            or name in entries
+        ):
+            raise ValueError("Unsafe source archive path")
+        kind = stat.S_IFMT(info.external_attr >> 16)
+        if kind == stat.S_IFLNK and not info.is_dir():
+            entries[name] = "120000"
+            links[name] = archive.read(info).decode("utf-8")
+        elif info.is_dir() and kind in (0, stat.S_IFDIR):
+            entries[name] = "040000"
+        elif not info.is_dir() and kind in (0, stat.S_IFREG):
+            entries[name] = "100644"
+        else:
+            raise ValueError("Unsupported source archive entry")
+    for name in entries:
+        parent = posixpath.dirname(name)
+        while parent:
+            if entries.get(parent, "040000") != "040000":
+                raise ValueError("Unsafe source archive parent")
+            parent = posixpath.dirname(parent)
+    for name, link in links.items():
+        safe_source_link(name, link, entries)
+
+
 def verify_candidate_archive(
     path: Path, commit: str, version: str, adapter: dict[str, object]
 ) -> None:
@@ -560,8 +635,7 @@ def verify_candidate_archive(
         if archive.testzip() is not None:
             raise ValueError("Archive CRC verification failed")
         if kind == "source":
-            if archive.comment != commit.encode("ascii"):
-                raise ValueError("Archive commit provenance mismatch")
+            verify_source_zip(archive, commit)
         elif kind == "python":
             verify_python_wheel(archive, package_identity(adapter), version)
         else:
@@ -655,15 +729,10 @@ def package_source(
         ):
             raise ValueError(f"Unsupported or unsafe release path: {name}")
         if mode == "120000":
-            link = git(root, "show", f"{head}:{name}")
-            destination = posixpath.normpath(
-                posixpath.join(posixpath.dirname(name), link)
+            link = subprocess.check_output(
+                ["git", "-C", str(root), "show", f"{head}:{name}"], text=True
             )
-            if posixpath.isabs(link) or entries.get(destination) not in (
-                "100644",
-                "100755",
-            ):
-                raise ValueError(f"Unsafe release symlink: {name}")
+            safe_source_link(name, link, entries)
     if output.exists():
         raise ValueError("Release output must not already exist")
     archive = subprocess.check_output(
