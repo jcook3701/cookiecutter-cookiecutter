@@ -61,6 +61,7 @@
 - Update shared spelling dictionary
 - Update shared spelling dictionary
 - Annotate release package test policy
+- Verify independent Python documentation versions
 
 ### ⚙️  Miscellaneous
 
@@ -560,3 +561,6 @@ feat: verify complete release package sets
 - Merge pull request #131 from cookscodeinc/feat-051
 
 feat: verify Python and Galaxy package adapters
+- Merge pull request #133 from cookscodeinc/feat-052
+
+fix: verify independent Python documentation versions
