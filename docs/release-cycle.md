@@ -45,3 +45,30 @@ activation. Publish only an approved exact production commit/version after
 CI and CLA, verify artifact provenance and checksums, and never replace an
 existing version with different content. Browser store review and activation
 remain separate. No existing version is bumped by adding this workflow.
+
+## Guarded GitHub Release publication
+
+After the production promotion and required main CI have passed, select the
+successful Release Preparation run for that exact main commit. Verify its
+archive SHA-256 and obtain explicit release approval. Dispatch
+`release-publish.yml` on main with the exact version, commit, artifact run ID,
+archive SHA-256, and confirmation `PUBLISH GITHUB RELEASE`.
+
+The first job verifies the approved candidate with read-only permissions.
+The publishing job repeats those checks, then creates a draft, verifies the
+uploaded assets and publishes it. It verifies the resulting tag and assets.
+Existing exact releases are left unchanged; mismatched tags, assets and
+existing drafts stop the operation. Failed or ambiguous writes require
+inspection rather than automatic retries. The workflow does not push source
+commits, bump versions, publish to package registries, or activate stores.
+
+The committed `release-policy.json` lists required promotion checks and
+production workflows. Each downstream repository must reconcile this policy
+with its actual CI and package adapter before publication is enabled. Generic
+starter projects include the helper but not the publishing workflow until
+their required CI is configured. The obsolete local `git-release` recipe
+fails closed and directs maintainers to the guarded workflow.
+
+The automatic main packaging stage remains read-only; publication requires
+the explicit dispatch above. Automatic publication on main is not enabled
+by this change.

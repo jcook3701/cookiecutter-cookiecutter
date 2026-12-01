@@ -1,0 +1,95 @@
+{%- import ".cookiecutter_includes/license/__init__.j2" as license_macros with context -%}
+{{- license_macros.license_header.create(cookiecutter.license, cookiecutter.copyright, cookiecutter.project_slug, file_name="release-publish.yml", comment_style="hash") -}}
+{% raw %}
+---
+name: Publish GitHub Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Approved stable version"
+        required: true
+        type: string
+      commit:
+        description: "Exact approved main commit"
+        required: true
+        type: string
+      artifact_run:
+        description: "Successful release preparation run ID"
+        required: true
+        type: string
+      archive_sha256:
+        description: "Approved source archive SHA-256"
+        required: true
+        type: string
+      confirmation:
+        description: "Type PUBLISH GITHUB RELEASE"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  checks: read
+
+concurrency:
+  group: github-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: ${{ inputs.version }}
+  RELEASE_COMMIT: ${{ inputs.commit }}
+  RELEASE_RUN: ${{ inputs.artifact_run }}
+  RELEASE_SHA256: ${{ inputs.archive_sha256 }}
+  RELEASE_CONFIRMATION: ${{ inputs.confirmation }}
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout production snapshot
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Verify approved candidate without writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/release_publish.py --version "$RELEASE_VERSION" \
+            --commit "$RELEASE_COMMIT" --artifact-run "$RELEASE_RUN" \
+            --archive-sha256 "$RELEASE_SHA256"
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH GITHUB RELEASE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+      checks: read
+    steps:
+      - name: Checkout production snapshot
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Reverify and publish exact approved assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/release_publish.py --version "$RELEASE_VERSION" \
+            --commit "$RELEASE_COMMIT" --artifact-run "$RELEASE_RUN" \
+            --archive-sha256 "$RELEASE_SHA256" --publish
+{% endraw %}

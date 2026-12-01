@@ -95,9 +95,9 @@ changelog: git-cliff-full git-cliff-unreleased
 {% if "git-tag" in targets and "git-push" in targets and "github-release" in targets %}
 .PHONY: git-release release
 git-release:
-	$(AT)$(MAKE) git-tag
-	$(AT)$(MAKE) git-push
-	$(AT)$(MAKE) github-release
+	$(AT)echo "Use the approved Publish GitHub Release workflow on main."
+	$(AT)false
+
 release: release-plan
 {% endif %}
 .PHONY: release-plan package-source

@@ -1,0 +1,1 @@
+{%- include ".cookiecutter_includes/starter/common/release-publish.yml.j2" -%}
