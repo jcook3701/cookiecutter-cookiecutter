@@ -463,15 +463,9 @@ git-init: git-dependency-check
 	fi
 
 git-release:
-	$(AT)if $(GIT_INIT_STATUS); then \
-		echo "📦 $(PROJECT_NAME) Release Tag - $(RELEASE)! 🎉"; \
-		$(GIT) tag -a $(RELEASE) -m "Release $(RELEASE)"; \
-		$(GIT) push origin $(RELEASE); \
-		$(GITHUB) release create $(RELEASE) --generate-notes; \
-	echo "✅ Finished uploading Release - $(RELEASE)! 🎉"; \
-	else \
-		echo "❌ Git is not yet initialized.  Skipping version release." \
-	fi
+	$(AT)echo "Use the approved Publish GitHub Release workflow on main."
+	$(AT)false
+
 # --------------------------------------------------
 # 📢 Release
 # --------------------------------------------------

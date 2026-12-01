@@ -33,6 +33,7 @@
 - Migrate repository configuration to cookscodeinc
 - Import shared spelling dictionary
 - Add containerized documentation preview
+- Standardize release planning and source packaging
 
 ### 🐛 Fixed
 
@@ -539,3 +540,6 @@ fix: update shared spelling dictionary
 - Merge pull request #121 from cookscodeinc/feat-046
 
 fix: update shared spelling dictionary
+- Merge pull request #123 from cookscodeinc/feat-047
+
+feat: standardize release planning and source packaging
