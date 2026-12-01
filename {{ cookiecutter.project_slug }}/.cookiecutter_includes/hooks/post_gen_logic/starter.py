@@ -206,6 +206,7 @@ def generate_starter(context: dict[str, Any], root: Path) -> None:
             "Makefile": "common/Makefile.j2",
             "scripts/release_plan.py": "common/release_plan.py.j2",
             "scripts/release_publish.py": "common/release_publish.py.j2",
+            "scripts/release_prepare.py": "common/release_prepare.py.j2",
             ".github/workflows/release-preparation.yml": "common/release-preparation.yml.j2",
         }
     )

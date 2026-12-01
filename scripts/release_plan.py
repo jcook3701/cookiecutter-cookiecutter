@@ -10,6 +10,7 @@ import re
 import subprocess
 import tomllib
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
@@ -62,10 +63,16 @@ def verify_versions(root: Path, head: str, expected: str) -> dict[str, str]:
     deliberately not project release versions.
     """
     paths = set(git(root, "ls-tree", "-r", "--name-only", head).splitlines())
-    values: dict[str, str] = {}
+    return verify_version_fields(
+        paths, lambda path: git(root, "show", f"{head}:{path}"), expected
+    )
 
-    def content(path: str) -> str:
-        return git(root, "show", f"{head}:{path}")
+
+def verify_version_fields(
+    paths: set[str], content: Callable[[str], str], expected: str
+) -> dict[str, str]:
+    """Validate version metadata using an explicit snapshot reader."""
+    values: dict[str, str] = {}
 
     def add(label: str, value: object) -> None:
         if not isinstance(value, str) or value != expected:
