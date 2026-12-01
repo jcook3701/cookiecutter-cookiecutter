@@ -3,15 +3,21 @@
 """Calculate a release plan without changing files, tags, branches or remotes."""
 
 import argparse
+import base64
+import csv
 import hashlib
+import io
 import json
 import posixpath
 import re
 import subprocess
+import tarfile
 import tomllib
 import zipfile
 from collections.abc import Callable
+from email.parser import BytesParser
 from pathlib import Path
+from typing import Any
 
 VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 COMMIT = re.compile(r"^[a-z]+(?:\([^\n()]+\))?(!)?: .+")
@@ -63,13 +69,89 @@ def verify_versions(root: Path, head: str, expected: str) -> dict[str, str]:
     deliberately not project release versions.
     """
     paths = set(git(root, "ls-tree", "-r", "--name-only", head).splitlines())
+    kind = "source"
+    if "release-policy.json" in paths:
+        adapter = committed_adapter(root, head)
+        candidate_names(expected, adapter)
+        kind = str(adapter["kind"])
+        verify_adapter_identity(
+            paths, lambda path: git(root, "show", f"{head}:{path}"), adapter
+        )
     return verify_version_fields(
-        paths, lambda path: git(root, "show", f"{head}:{path}"), expected
+        paths, lambda path: git(root, "show", f"{head}:{path}"), expected, kind
     )
 
 
+def verify_adapter_identity(
+    paths: set[str], content: Callable[[str], str], adapter: dict[str, object]
+) -> None:
+    """Bind the configured package identity to authoritative committed metadata."""
+    kind = adapter["kind"]
+    if kind == "python":
+        if "pyproject.toml" not in paths:
+            raise ValueError("Required package version metadata missing")
+        name = tomllib.loads(content("pyproject.toml")).get("project", {}).get("name")
+        if (
+            not isinstance(name, str)
+            or normalized_distribution(name) != adapter["package"]
+        ):
+            raise ValueError("Python package identity mismatch")
+    elif kind == "wxt":
+        if "package.json" not in paths:
+            raise ValueError("Required package version metadata missing")
+        name = json.loads(content("package.json")).get("name")
+        if not isinstance(name, str) or name.lower() != adapter["package"]:
+            raise ValueError("Browser package identity mismatch")
+        if "package-lock.json" not in paths:
+            raise ValueError("Required package version metadata missing")
+        lock = json.loads(content("package-lock.json"))
+        if (
+            lock.get("name") != name
+            or lock.get("packages", {}).get("", {}).get("name") != name
+        ):
+            raise ValueError("Browser lockfile identity mismatch")
+    elif kind == "galaxy":
+        if "galaxy.yml" not in paths:
+            raise ValueError("Required package version metadata missing")
+        for field, key in (("namespace", "namespace"), ("name", "collection")):
+            matches = re.findall(
+                rf"""^{field}:\s*["']?([a-z][a-z0-9_]*)["']?\s*$""",
+                content("galaxy.yml"),
+                re.MULTILINE,
+            )
+            if matches != [adapter[key]]:
+                raise ValueError("Collection identity mismatch")
+
+
+def text_version_fields(
+    paths: set[str], content: Callable[[str], str], kind: str
+) -> dict[str, str]:
+    """Read plain text version declarations without executing project files."""
+    values: dict[str, str] = {}
+    for name, pattern in (
+        ("Makefile", r"""^VERSION\s*[:?]?=\s*["']?([0-9.]+)["']?\s*$"""),
+        ("docs/jekyll/Makefile", r"""^VERSION\s*[:?]?=\s*["']?([0-9.]+)["']?\s*$"""),
+        ("docs/jekyll/_config.yml", r"""^version:\s*["']?([0-9.]+)["']?\s*$"""),
+        ("galaxy.yml", r"""^version:\s*["']?([0-9.]+)["']?\s*$"""),
+    ):
+        if name in paths:
+            text = content(name)
+            matches = re.findall(pattern, text, re.MULTILINE)
+            if (
+                kind == "wxt"
+                and name == "Makefile"
+                and not matches
+                and not re.search(r"^VERSION\s*[:?+!]?=", text, re.MULTILINE)
+            ):
+                continue
+            if len(matches) != 1:
+                raise ValueError(f"Ambiguous or missing project version in {name}")
+            values[f"{name}:version"] = matches[0]
+    return values
+
+
 def verify_version_fields(
-    paths: set[str], content: Callable[[str], str], expected: str
+    paths: set[str], content: Callable[[str], str], expected: str, kind: str = "source"
 ) -> dict[str, str]:
     """Validate version metadata using an explicit snapshot reader."""
     values: dict[str, str] = {}
@@ -81,6 +163,13 @@ def verify_version_fields(
             )
         values[label] = value
 
+    required = {
+        "wxt": {"package.json", "package-lock.json"},
+        "python": {"pyproject.toml"},
+        "galaxy": {"galaxy.yml"},
+    }.get(kind, set())
+    if not required <= paths:
+        raise ValueError("Required package version metadata missing")
     if "pyproject.toml" in paths:
         data = tomllib.loads(content("pyproject.toml"))
         add("pyproject.toml:project.version", data.get("project", {}).get("version"))
@@ -94,27 +183,22 @@ def verify_version_fields(
         if name in paths:
             data = json.loads(content(name))
             add(f"{name}:version", data.get("version"))
-            if name == "package-lock.json" and "packages" in data:
+            if name == "package-lock.json" and (kind == "wxt" or "packages" in data):
                 add(
                     f"{name}:packages.root.version",
-                    data["packages"].get("", {}).get("version"),
+                    data.get("packages", {}).get("", {}).get("version"),
                 )
+    if kind == "wxt" and "manifest.json" in paths:
+        add(
+            "manifest.json:version", json.loads(content("manifest.json")).get("version")
+        )
     if "Cargo.toml" in paths:
         add(
             "Cargo.toml:package.version",
             tomllib.loads(content("Cargo.toml")).get("package", {}).get("version"),
         )
-    for name, pattern in (
-        ("Makefile", r"""^VERSION\s*[:?]?=\s*["']?([0-9.]+)["']?\s*$"""),
-        ("docs/jekyll/Makefile", r"""^VERSION\s*[:?]?=\s*["']?([0-9.]+)["']?\s*$"""),
-        ("docs/jekyll/_config.yml", r"""^version:\s*["']?([0-9.]+)["']?\s*$"""),
-        ("galaxy.yml", r"""^version:\s*["']?([0-9.]+)["']?\s*$"""),
-    ):
-        if name in paths:
-            matches = re.findall(pattern, content(name), re.MULTILINE)
-            if len(matches) != 1:
-                raise ValueError(f"Ambiguous or missing project version in {name}")
-            add(f"{name}:version", matches[0])
+    for label, value in text_version_fields(paths, content, kind).items():
+        add(label, value)
     if not values:
         raise ValueError("No supported project version fields found")
     return values
@@ -182,12 +266,42 @@ def release_plan(
     }
 
 
+def normalized_distribution(name: str) -> str:
+    """Normalize a Python distribution name for its archive filename."""
+    return re.sub(r"[-_.]+", "_", name).lower()
+
+
+def package_identity(adapter: dict[str, object]) -> str:
+    """Accept only explicitly supported package identities."""
+    kind = adapter.get("kind")
+    if kind == "python" and set(adapter) == {"kind", "package"}:
+        name = adapter["package"]
+        if isinstance(name, str) and re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", name):
+            return name
+    if kind == "galaxy" and set(adapter) == {"kind", "namespace", "collection"}:
+        namespace, collection = adapter["namespace"], adapter["collection"]
+        if (
+            isinstance(namespace, str)
+            and isinstance(collection, str)
+            and re.fullmatch(r"[a-z][a-z0-9_]*", namespace)
+            and re.fullmatch(r"[a-z][a-z0-9_]*", collection)
+        ):
+            return f"{namespace}-{collection}"
+    raise ValueError("Invalid package identity policy")
+
+
 def candidate_names(version: str, adapter: dict[str, object]) -> list[str]:
     """Resolve only explicitly supported, policy-approved package sets."""
     parse_version(version)
+    kind = adapter.get("kind")
     if adapter == {"kind": "source"}:
         return [f"source-v{version}.zip"]
-    if set(adapter) != {"kind", "package", "targets"} or adapter["kind"] != "wxt":
+    if kind == "python":
+        name = package_identity(adapter)
+        return [f"{name}-{version}-py3-none-any.whl", f"{name}-{version}.tar.gz"]
+    if kind == "galaxy":
+        return [f"{package_identity(adapter)}-{version}.tar.gz"]
+    if set(adapter) != {"kind", "package", "targets"} or kind != "wxt":
         raise ValueError("Unsupported package adapter")
     package, targets = adapter["package"], adapter["targets"]
     if (
@@ -200,20 +314,183 @@ def candidate_names(version: str, adapter: dict[str, object]) -> list[str]:
     return [f"{package}-{version}-{target}.zip" for target in targets]
 
 
+def unsafe_archive_path(name: str) -> bool:
+    """Reject traversal, credential paths and platform-specific absolute paths."""
+    parts = name.rstrip("/").split("/")
+    return (
+        not name
+        or name.startswith("/")
+        or chr(92) in name
+        or any(
+            part in ("", ".", "..", ".git", ".venv", "node_modules") for part in parts
+        )
+        or any(part.startswith(".env") for part in parts)
+        or bool(re.match(r"^[A-Za-z]:", name))
+        or Path(name).suffix.lower() in (".pem", ".key", ".p12", ".pfx")
+    )
+
+
+def verify_zip_paths(archive: zipfile.ZipFile) -> None:
+    """Allow ordinary files and directories, never links or special files."""
+    for entry in archive.infolist():
+        mode = (entry.external_attr >> 16) & 0o170000
+        if unsafe_archive_path(entry.filename) or mode not in (0, 0o100000, 0o040000):
+            raise ValueError("Unsafe package archive entry")
+
+
+def verify_python_metadata(data: bytes, package: str, version: str) -> None:
+    """Check the embedded distribution identity and version."""
+    metadata = BytesParser().parsebytes(data)
+    names = metadata.get_all("Name", [])
+    versions = metadata.get_all("Version", [])
+    if (
+        len(names) != 1
+        or normalized_distribution(str(names[0])) != package
+        or versions != [version]
+    ):
+        raise ValueError("Python package metadata mismatch")
+
+
+def verify_wheel_record(archive: zipfile.ZipFile, record: str) -> None:
+    """Verify the wheel's complete file inventory and embedded SHA-256 hashes."""
+    expected = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
+    seen: set[str] = set()
+    rows = csv.reader(io.StringIO(archive.read(record).decode("utf-8"), newline=""))
+    for row in rows:
+        if len(row) != 3 or row[0] in seen or row[0] not in expected:
+            raise ValueError("Invalid wheel RECORD inventory")
+        name, digest, size = row
+        seen.add(name)
+        if name == record:
+            if digest or size:
+                raise ValueError("Invalid wheel RECORD self entry")
+            continue
+        data = archive.read(name)
+        encoded = (
+            base64.urlsafe_b64encode(hashlib.sha256(data).digest()).decode().rstrip("=")
+        )
+        if digest != f"sha256={encoded}" or size != str(len(data)):
+            raise ValueError("Wheel RECORD checksum or size mismatch")
+    if seen != expected:
+        raise ValueError("Incomplete wheel RECORD inventory")
+
+
+def verify_python_wheel(archive: zipfile.ZipFile, package: str, version: str) -> None:
+    """Validate the supported pure-Python wheel and its metadata."""
+    verify_zip_paths(archive)
+    prefix = f"{package}-{version}.dist-info"
+    if {
+        name.split("/")[0]
+        for name in archive.namelist()
+        if name.split("/")[0].endswith(".dist-info")
+    } != {prefix}:
+        raise ValueError("Wheel metadata directory mismatch")
+    verify_python_metadata(archive.read(f"{prefix}/METADATA"), package, version)
+    wheel = BytesParser().parsebytes(archive.read(f"{prefix}/WHEEL"))
+    if wheel.get_all("Tag", []) != ["py3-none-any"] or wheel.get_all(
+        "Root-Is-Purelib", []
+    ) != ["true"]:
+        raise ValueError("Unsupported wheel platform")
+    verify_wheel_record(archive, f"{prefix}/RECORD")
+
+
+def tar_members(archive: tarfile.TarFile) -> dict[str, tarfile.TarInfo]:
+    """Inspect tar archives without extracting any paths."""
+    members: dict[str, tarfile.TarInfo] = {}
+    for entry in archive.getmembers():
+        if unsafe_archive_path(entry.name) or not (entry.isfile() or entry.isdir()):
+            raise ValueError("Unsafe package archive entry")
+        if entry.name in members:
+            raise ValueError("Duplicate archive entries")
+        members[entry.name] = entry
+    return members
+
+
+def tar_read(archive: tarfile.TarFile, name: str) -> bytes:
+    """Read a regular member only, never follow an archive link."""
+    entry = archive.getmember(name)
+    if not entry.isfile():
+        raise ValueError("Expected a regular archive member")
+    stream = archive.extractfile(entry)
+    if stream is None:
+        raise ValueError("Missing archive member")
+    with stream:
+        data = stream.read()
+    if len(data) != entry.size:
+        raise ValueError("Archive member size mismatch")
+    return data
+
+
+def verify_python_sdist(archive: tarfile.TarFile, package: str, version: str) -> None:
+    """Verify the expected source distribution root and metadata."""
+    members = tar_members(archive)
+    prefix = f"{package}-{version}"
+    if {name.split("/")[0] for name in members} != {prefix}:
+        raise ValueError("Python source distribution root mismatch")
+    verify_python_metadata(tar_read(archive, f"{prefix}/PKG-INFO"), package, version)
+
+
+def verify_collection_files(
+    archive: tarfile.TarFile, files: list[Any], members: dict[str, tarfile.TarInfo]
+) -> None:
+    """Check every collection manifest entry against the actual tar member."""
+    expected = set(members) - {"MANIFEST.json", "FILES.json"}
+    seen: set[str] = set()
+    roots = 0
+    for item in files:
+        name = item["name"]
+        if name == "." and item["ftype"] == "dir":
+            roots += 1
+            continue
+        if name in seen or name not in expected:
+            raise ValueError("Collection file manifest inventory mismatch")
+        seen.add(name)
+        entry = members[name]
+        if entry.isdir() and item["ftype"] == "dir":
+            continue
+        if not entry.isfile() or item["ftype"] != "file":
+            raise ValueError("Collection file manifest type mismatch")
+        if (
+            item["chksum_type"] != "sha256"
+            or hashlib.sha256(tar_read(archive, name)).hexdigest()
+            != item["chksum_sha256"]
+        ):
+            raise ValueError("Collection member checksum mismatch")
+    if seen != expected or roots != 1:
+        raise ValueError("Collection file manifest inventory mismatch")
+
+
+def verify_galaxy_archive(
+    archive: tarfile.TarFile, adapter: dict[str, object], version: str
+) -> None:
+    """Validate collection identity, manifest coverage and file checksums."""
+    members = tar_members(archive)
+    manifest = json.loads(tar_read(archive, "MANIFEST.json"))
+    info = manifest["collection_info"]
+    if (info["namespace"], info["name"], info["version"]) != (
+        adapter["namespace"],
+        adapter["collection"],
+        version,
+    ):
+        raise ValueError("Collection metadata mismatch")
+    data = tar_read(archive, "FILES.json")
+    reference = manifest["file_manifest_file"]
+    if (
+        reference["name"] != "FILES.json"
+        or reference["ftype"] != "file"
+        or reference["chksum_type"] != "sha256"
+        or reference["chksum_sha256"] != hashlib.sha256(data).hexdigest()
+    ):
+        raise ValueError("Collection file manifest checksum mismatch")
+    verify_collection_files(archive, json.loads(data)["files"], members)
+
+
 def verify_browser_archive(archive: zipfile.ZipFile, name: str, version: str) -> None:
     """Reject unsafe archive entries and mismatched browser metadata."""
-    for entry in archive.infolist():
-        parts = entry.filename.split("/")
-        if (
-            entry.filename.startswith("/")
-            or chr(92) in entry.filename
-            or ".." in parts
-            or any(part in (".git", ".venv", "node_modules") for part in parts)
-            or any(part.startswith(".env") for part in parts)
-            or Path(entry.filename).suffix.lower() in (".pem", ".key", ".p12", ".pfx")
-            or (entry.external_attr >> 16) & 0o170000 == 0o120000
-        ):
-            raise ValueError("Unsafe browser archive entry")
+    try:
+        verify_zip_paths(archive)
+    except ValueError as error:
+        raise ValueError("Unsafe browser archive entry") from error
     if name.endswith("-sources.zip"):
         metadata = json.loads(archive.read("package.json"))
         if metadata.get("version") != version:
@@ -234,15 +511,26 @@ def verify_candidate_archive(
     path: Path, commit: str, version: str, adapter: dict[str, object]
 ) -> None:
     """Validate archive integrity and adapter-specific provenance."""
+    kind = adapter["kind"]
+    if kind == "galaxy":
+        with tarfile.open(path, "r:gz") as archive:
+            verify_galaxy_archive(archive, adapter, version)
+        return
+    if kind == "python" and path.name.endswith(".tar.gz"):
+        with tarfile.open(path, "r:gz") as archive:
+            verify_python_sdist(archive, package_identity(adapter), version)
+        return
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
         if len(names) != len(set(names)):
             raise ValueError("Duplicate archive entries")
         if archive.testzip() is not None:
             raise ValueError("Archive CRC verification failed")
-        if adapter["kind"] == "source":
+        if kind == "source":
             if archive.comment != commit.encode("ascii"):
                 raise ValueError("Archive commit provenance mismatch")
+        elif kind == "python":
+            verify_python_wheel(archive, package_identity(adapter), version)
         else:
             verify_browser_archive(archive, path.name, version)
 
@@ -309,6 +597,9 @@ def package_source(
     """Create a checksummed source candidate from the exact committed tree."""
     parse_version(version)
     head = git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
+    if git(root, "ls-tree", head, "--", "release-policy.json"):
+        if committed_adapter(root, head) != {"kind": "source"}:
+            raise ValueError("Source builder requires the source adapter")
     verify_versions(root, head, version)
     # Package only tracked files. Reject unsafe paths and credential-file names
     # rather than silently dropping them from a release.
@@ -352,6 +643,31 @@ def package_source(
     return seal_candidate(output, head, version, {"kind": "source"})
 
 
+def committed_adapter(root: Path, head: str) -> dict[str, object]:
+    """Read the explicitly committed adapter rather than accepting a CLI override."""
+    policy = json.loads(git(root, "show", f"{head}:release-policy.json"))
+    adapter = policy["candidate_adapter"]
+    if not isinstance(adapter, dict):
+        raise ValueError("Invalid package adapter policy")
+    return dict(adapter)
+
+
+def seal_built_packages(
+    root: Path, target: str, version: str, directory: Path
+) -> dict[str, object]:
+    """Seal package outputs from the exact clean tracked build checkout."""
+    head = git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
+    if head != git(root, "rev-parse", "HEAD"):
+        raise ValueError("Package checkout does not match target commit")
+    if git(root, "status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("Tracked files changed during package build")
+    adapter = committed_adapter(root, head)
+    if adapter.get("kind") == "source":
+        raise ValueError("Source packages must use the Git archive builder")
+    verify_versions(root, head, version)
+    return seal_candidate(directory, head, version, adapter)
+
+
 def main() -> None:
     """Print a reviewable JSON plan; never publish or commit."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -359,11 +675,21 @@ def main() -> None:
     parser.add_argument("--published-version")
     parser.add_argument("--current-version", required=True)
     parser.add_argument("--target", default="HEAD")
-    parser.add_argument("--package-dir", type=Path)
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument("--package-dir", type=Path)
+    outputs.add_argument("--seal-dir", type=Path)
     args = parser.parse_args()
     try:
         plan: dict[str, object] | dict[str, str]
-        if args.package_dir is not None:
+        if args.seal_dir is not None:
+            if args.baseline or args.published_version:
+                parser.error(
+                    "Package sealing and release planning are separate operations"
+                )
+            plan = seal_built_packages(
+                Path.cwd(), args.target, args.current_version, args.seal_dir
+            )
+        elif args.package_dir is not None:
             if args.baseline or args.published_version:
                 parser.error(
                     "Package creation and release planning are separate operations"
@@ -381,7 +707,14 @@ def main() -> None:
                 args.current_version,
                 args.target,
             )
-    except (ValueError, subprocess.CalledProcessError) as error:
+    except (
+        ValueError,
+        KeyError,
+        OSError,
+        tarfile.TarError,
+        zipfile.BadZipFile,
+        subprocess.CalledProcessError,
+    ) as error:
         parser.error(str(error))
     print(json.dumps(plan, indent=2))
 

@@ -109,4 +109,26 @@ browser ZIPs with an explicitly configured package name and targets (Chrome,
 sources, and optionally Firefox). No downstream adapter is enabled or
 published by this change. Browser packaging must retain locked dependency
 installation and required tests; store submission and activation remain
-separate. Python and Galaxy packaging require their own reconciled adapters.
+separate. Python and Galaxy archive validation is also available, but their build and publication workflows must be reconciled separately.
+
+## Seal ecosystem package outputs
+
+Projects configure the committed package adapter in release-policy.json.
+The Python adapter accepts a named pure-Python wheel and source distribution;
+the Galaxy adapter accepts one named namespace and collection archive.
+The verifier checks embedded package identity and version, safe member paths,
+and the complete wheel RECORD or collection file manifest. Platform-specific
+wheels are not yet supported.
+
+After building on the exact checked-out commit, use
+`python scripts/release_plan.py --current-version VERSION --seal-dir DIRECTORY`
+to verify and seal the explicitly allowed package files. The command requires
+the committed package policy and version metadata and rejects changes to
+tracked source files. Browser projects use package and lockfile versions;
+an existing source manifest must agree, but a Makefile need not duplicate
+the version. Sealing never builds, applies a version update, creates a tag,
+or publishes to any registry.
+
+Existing Galaxy and browser-store publication safeguards remain unchanged.
+Downstream workflows must build in a clean environment, use their required
+CI gates, and adopt the manifest contract before enabling publication.
