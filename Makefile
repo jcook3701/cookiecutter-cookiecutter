@@ -477,7 +477,18 @@ git-release:
 # --------------------------------------------------
 pre-commit: test security dependency-check format-fix lint-check spellcheck typecheck
 pre-release: clean python-install pre-commit build-docs changelog
-release: git-release bump-version-patch
+# Version planning is read-only. Publishing is separately authorized.
+.PHONY: release-plan package-source
+release-plan:
+	$(AT)python3 scripts/release_plan.py --baseline "$$RELEASE_BASELINE" \
+		--published-version "$$PUBLISHED_VERSION" --current-version "$(VERSION)"
+
+package-source:
+	$(AT)test -n "$$RELEASE_OUTPUT"
+	$(AT)python3 scripts/release_plan.py --current-version "$(VERSION)" \
+		--package-dir "$$RELEASE_OUTPUT"
+
+release: release-plan
 # --------------------------------------------------
 # 🧹 Clean artifacts
 # --------------------------------------------------
@@ -530,6 +541,7 @@ help:
 	$(AT)echo "  make build-docs             Build all project documentation"
 	$(AT)echo "  make run-docs               Serve Jekyll site locally"
 	$(AT)echo "  make clean                  Clean build artifacts"
+	$(AT)echo "  make release-plan           Plan a version from an explicit published baseline."
 	$(AT)echo "  make version                Displays project information."
 	$(AT)echo "  make all                    Run lint, typecheck, test, and docs"
 	$(AT)echo "Options:"
