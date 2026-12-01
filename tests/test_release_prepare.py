@@ -126,3 +126,42 @@ def test_generator_contains_preparation_helper(
     )[
         1
     ]
+
+
+def test_python_adapter_prepares_sphinx_release(
+    fixture: tuple[Path, str], tmp_path: Path
+) -> None:
+    """The actual bump tool must update the independent Sphinx release."""
+    root, _ = fixture
+    current = CURRENT
+    config = root / "pyproject.toml"
+    text = config.read_text()
+    marker = "[[tool.bumpversion.files]]"
+    assert marker in text
+    text = text.replace(
+        marker,
+        """[[tool.bumpversion.files]]
+filename = "docs/sphinx/conf.py"
+search = 'release = "{current_version}"'
+replace = 'release = "{new_version}"'
+""" + marker,
+        1,
+    )
+    config.write_text(text)
+    name = tomllib.loads(text)["project"]["name"].replace("-", "_")
+    (root / "release-policy.json").write_text(
+        json.dumps({"candidate_adapter": {"kind": "python", "package": name}})
+    )
+    conf = root / "docs/sphinx/conf.py"
+    conf.parent.mkdir(parents=True)
+    conf.write_text(f'release = "{current}"\n')
+    git(root, "add", "-A")
+    git(root, "commit", "-m", "chore: synthetic Python baseline")
+    base = git(root, "rev-parse", "HEAD")
+    git(root, "commit", "--allow-empty", "-m", "fix: synthetic package fix")
+    out = tmp_path / "prepared-python"
+    result = tool.prepare(root, base, current, current, out)
+    assert "docs/sphinx/conf.py:release" in result["version_files"]
+    assert not git(root, "status", "--porcelain")
+    git(root, "apply", str(out / "version.patch"))
+    assert conf.read_text() == f'release = "{result["proposed_version"]}"\n'

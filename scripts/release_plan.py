@@ -3,6 +3,7 @@
 """Calculate a release plan without changing files, tags, branches or remotes."""
 
 import argparse
+import ast
 import base64
 import csv
 import hashlib
@@ -150,6 +151,33 @@ def text_version_fields(
     return values
 
 
+def sphinx_release(content: str) -> str:
+    """Read a literal Sphinx release declaration without executing configuration."""
+    try:
+        tree = ast.parse(content)
+    except SyntaxError as error:
+        raise ValueError("Invalid Sphinx configuration syntax") from error
+    values: list[ast.expr | None] = []
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "release"
+            for target in node.targets
+        ):
+            values.append(node.value)
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "release"
+        ):
+            values.append(node.value)
+    if len(values) != 1 or not isinstance(values[0], ast.Constant):
+        raise ValueError("Ambiguous or nonliteral Sphinx release declaration")
+    value = values[0].value
+    if not isinstance(value, str):
+        raise ValueError("Sphinx release must be a string")
+    return value
+
+
 def verify_version_fields(
     paths: set[str], content: Callable[[str], str], expected: str, kind: str = "source"
 ) -> dict[str, str]:
@@ -199,6 +227,11 @@ def verify_version_fields(
         )
     for label, value in text_version_fields(paths, content, kind).items():
         add(label, value)
+    if kind == "python" and "docs/sphinx/conf.py" in paths:
+        add(
+            "docs/sphinx/conf.py:release",
+            sphinx_release(content("docs/sphinx/conf.py")),
+        )
     if not values:
         raise ValueError("No supported project version fields found")
     return values
