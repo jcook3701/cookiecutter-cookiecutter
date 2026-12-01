@@ -17,8 +17,8 @@ on:
         description: "Successful release preparation run ID"
         required: true
         type: string
-      archive_sha256:
-        description: "Approved source archive SHA-256"
+      candidate_sha256:
+        description: "Approved release.json SHA-256"
         required: true
         type: string
       confirmation:
@@ -40,7 +40,7 @@ env:
   RELEASE_VERSION: ${{ inputs.version }}
   RELEASE_COMMIT: ${{ inputs.commit }}
   RELEASE_RUN: ${{ inputs.artifact_run }}
-  RELEASE_SHA256: ${{ inputs.archive_sha256 }}
+  RELEASE_SHA256: ${{ inputs.candidate_sha256 }}
   RELEASE_CONFIRMATION: ${{ inputs.confirmation }}
 
 jobs:
@@ -63,7 +63,7 @@ jobs:
         run: |
           python scripts/release_publish.py --version "$RELEASE_VERSION" \
             --commit "$RELEASE_COMMIT" --artifact-run "$RELEASE_RUN" \
-            --archive-sha256 "$RELEASE_SHA256"
+            --candidate-sha256 "$RELEASE_SHA256"
 
   publish:
     needs: verify
@@ -90,4 +90,4 @@ jobs:
         run: |
           python scripts/release_publish.py --version "$RELEASE_VERSION" \
             --commit "$RELEASE_COMMIT" --artifact-run "$RELEASE_RUN" \
-            --archive-sha256 "$RELEASE_SHA256" --publish
+            --candidate-sha256 "$RELEASE_SHA256" --publish

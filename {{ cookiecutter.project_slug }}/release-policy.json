@@ -1,4 +1,5 @@
 {
+  "candidate_adapter": {"kind": "source"},
   "required_pr_checks": [
     "CLAAssistant",
     "black-format-check",

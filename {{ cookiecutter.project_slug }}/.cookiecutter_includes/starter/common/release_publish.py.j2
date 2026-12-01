@@ -1,7 +1,7 @@
 {%- import ".cookiecutter_includes/license/__init__.j2" as license_macros with context -%}
 {{- license_macros.license_header.create(cookiecutter.license, cookiecutter.copyright, cookiecutter.project_slug, file_name="release_publish.py", comment_style="hash") -}}
 {% raw %}
-"""Publish only an explicitly approved, verified production source candidate."""
+"""Publish only an explicitly approved, verified production package candidate."""
 
 import argparse
 import hashlib
@@ -10,12 +10,19 @@ import os
 import re
 import subprocess
 import tempfile
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from release_plan import git, parse_version, verify_versions
+from release_plan import (
+    candidate_manifest,
+    candidate_names,
+    git,
+    manifest_bytes,
+    manifest_checksums,
+    parse_version,
+    verify_versions,
+)
 
 
 def require(condition: bool, message: str) -> None:
@@ -148,7 +155,7 @@ def download_candidate(repo: str, commit: str, run_id: str, destination: Path) -
         and run["conclusion"] == "success",
         "Artifact run is not a successful exact-main release preparation",
     )
-    name = f"source-candidate-{commit}"
+    name = f"release-candidate-{commit}"
     artifacts = pages(f"repos/{repo}/actions/runs/{run_id}/artifacts", "artifacts")
     matches = [item for item in artifacts if item["name"] == name]
     require(
@@ -169,39 +176,47 @@ def download_candidate(repo: str, commit: str, run_id: str, destination: Path) -
     )
 
 
+def release_adapter(root: Path, commit: str) -> dict[str, object]:
+    """Read the package allowlist from the exact approved production commit."""
+    policy = json.loads(git(root, "show", f"{commit}:release-policy.json"))
+    adapter = policy["candidate_adapter"]
+    require(isinstance(adapter, dict), "Invalid package adapter policy")
+    return dict(adapter)
+
+
 def verify_candidate(
-    directory: Path, commit: str, version: str, digest: str
+    directory: Path,
+    commit: str,
+    version: str,
+    digest: str,
+    adapter: dict[str, object],
 ) -> list[Path]:
-    name = f"source-v{version}.zip"
-    files = [directory / item for item in (name, "SHA256SUMS", "release.json")]
+    names = candidate_names(version, adapter)
+    files = [directory / item for item in (*names, "SHA256SUMS", "release.json")]
     require(
         all(p.is_file() and not p.is_symlink() for p in files),
         "Candidate files missing",
     )
     require(
         {p.name for p in directory.iterdir()}
-        <= {name, "SHA256SUMS", "release.json", "plan.json"},
+        <= {*names, "SHA256SUMS", "release.json", "plan.json"},
         "Unexpected candidate files",
     )
-    expected = {"commit": commit, "version": version, "archive": name, "sha256": digest}
+    plan = directory / "plan.json"
     require(
-        json.loads(files[2].read_text()) == expected, "Candidate provenance mismatch"
+        not plan.is_symlink() and (not plan.exists() or plan.is_file()),
+        "Unexpected candidate plan",
+    )
+    require(sha256(files[-1]) == digest, "Candidate manifest checksum mismatch")
+    expected = candidate_manifest(directory, commit, version, adapter)
+    require(
+        files[-1].read_bytes() == manifest_bytes(expected),
+        "Candidate manifest differs from assets or provenance",
     )
     require(
-        files[1].read_text() == f"{digest}  {name}\n",
+        files[-2].read_text() == manifest_checksums(directory, version, adapter),
         "Candidate checksum manifest mismatch",
     )
-    require(sha256(files[0]) == digest, "Candidate archive checksum mismatch")
-    with zipfile.ZipFile(files[0]) as archive:
-        require(
-            archive.comment == commit.encode("ascii"),
-            "Archive commit provenance mismatch",
-        )
-        require(archive.testzip() is None, "Archive CRC verification failed")
-        require(
-            len(archive.namelist()) == len(set(archive.namelist())),
-            "Duplicate archive entries",
-        )
     return files
 
 
@@ -285,7 +300,10 @@ def publish(
     )
     parse_version(version)
     require(bool(re.fullmatch(r"[0-9a-f]{40}", commit)), "Invalid commit ID")
-    require(bool(re.fullmatch(r"[0-9a-f]{64}", digest)), "Invalid archive checksum")
+    require(
+        bool(re.fullmatch(r"[0-9a-f]{64}", digest)),
+        "Invalid candidate manifest checksum",
+    )
     require(bool(re.fullmatch(r"[1-9][0-9]*", run_id)), "Invalid artifact run ID")
     require(
         bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)),
@@ -296,7 +314,9 @@ def publish(
     pr = verify_ci(root, repo, commit)
     candidate = directory / "candidate"
     download_candidate(repo, commit, run_id, candidate)
-    files = verify_candidate(candidate, commit, version, digest)
+    files = verify_candidate(
+        candidate, commit, version, digest, release_adapter(root, commit)
+    )
     tag = f"v{version}"
     record = existing_release(repo, tag)
     target = tag_commit(repo, tag)
@@ -317,7 +337,7 @@ def publish(
     require(tag_commit(repo, tag) == target, "Tag changed during verification")
     notes = directory / "notes.md"
     notes.write_text(
-        f"Source commit: `{commit}`\n\nArchive SHA-256: `{digest}`\n\n"
+        f"Source commit: `{commit}`\n\nCandidate manifest SHA-256: `{digest}`\n\n"
         f"Production PR: #{pr}\n\n[Full source]("
         f"https://github.com/{repo}/tree/{commit})\n"
     )
@@ -370,7 +390,7 @@ def main() -> None:
     parser.add_argument("--version", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--artifact-run", required=True)
-    parser.add_argument("--archive-sha256", required=True)
+    parser.add_argument("--candidate-sha256", required=True)
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
     require(os.environ.get("GITHUB_REF") == "refs/heads/main", "Only main may release")
@@ -395,7 +415,7 @@ def main() -> None:
                     args.commit,
                     args.version,
                     args.artifact_run,
-                    args.archive_sha256,
+                    args.candidate_sha256,
                 ),
                 Path(temp),
                 write=args.publish,
