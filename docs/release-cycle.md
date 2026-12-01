@@ -72,3 +72,23 @@ fails closed and directs maintainers to the guarded workflow.
 The automatic main packaging stage remains read-only; publication requires
 the explicit dispatch above. Automatic publication on main is not enabled
 by this change.
+
+## Prepare the next version for review
+
+On a clean numbered feature branch, with the project's Python development
+environment installed, set the verified baseline and published version as
+above. Set `RELEASE_OUTPUT` to a new directory outside the repository and run
+`make release-prepare`.
+
+The tool exports `plan.json`, `version.patch`, and proposed
+`release-notes.md`. It runs the existing bump tool in a temporary directory,
+requires exact coverage of the supported version fields, rejects ambiguous
+selectors or unexpected changes, and checks the patch against the clean
+checkout. It never applies the patch, commits, tags, or publishes.
+
+Review the plan and patch, then integrate the approved version changes using
+the normal numbered feature branch. The existing changelog hook remains in
+place; reconcile its generated changelog with the proposed notes before
+release approval. An initial release without a verified published baseline
+requires explicit version selection. Projects without a reconciled bump
+configuration must configure their package adapter first.

@@ -34,6 +34,7 @@
 - Import shared spelling dictionary
 - Add containerized documentation preview
 - Standardize release planning and source packaging
+- Guard GitHub Release publication
 
 ### 🐛 Fixed
 
@@ -543,3 +544,6 @@ fix: update shared spelling dictionary
 - Merge pull request #123 from cookscodeinc/feat-047
 
 feat: standardize release planning and source packaging
+- Merge pull request #125 from cookscodeinc/feat-048
+
+feat: guard GitHub Release publication
