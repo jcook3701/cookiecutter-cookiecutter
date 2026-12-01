@@ -36,6 +36,7 @@
 - Standardize release planning and source packaging
 - Guard GitHub Release publication
 - Prepare reviewed version updates
+- Verify complete release package sets
 
 ### 🐛 Fixed
 

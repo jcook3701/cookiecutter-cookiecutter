@@ -65,7 +65,11 @@ def test_candidate_rejects_unapproved_manifest(candidate: tuple[Path, str]) -> N
 
 
 def browser_candidate(directory: Path, targets: list[str]) -> dict[str, object]:
-    adapter = {"kind": "wxt", "package": "example", "targets": targets}
+    adapter: dict[str, object] = {
+        "kind": "wxt",
+        "package": "example",
+        "targets": targets,
+    }
     directory.mkdir()
     for target in targets:
         with zipfile.ZipFile(
