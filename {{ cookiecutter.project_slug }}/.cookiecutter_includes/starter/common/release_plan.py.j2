@@ -183,9 +183,130 @@ def release_plan(
     }
 
 
+def candidate_names(version: str, adapter: dict[str, object]) -> list[str]:
+    """Resolve only explicitly supported, policy-approved package sets."""
+    parse_version(version)
+    if adapter == {"kind": "source"}:
+        return [f"source-v{version}.zip"]
+    if set(adapter) != {"kind", "package", "targets"} or adapter["kind"] != "wxt":
+        raise ValueError("Unsupported package adapter")
+    package, targets = adapter["package"], adapter["targets"]
+    if (
+        not isinstance(package, str)
+        or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", package)
+        or not isinstance(targets, list)
+        or targets not in (["chrome", "sources"], ["chrome", "firefox", "sources"])
+    ):
+        raise ValueError("Invalid browser package policy")
+    return [f"{package}-{version}-{target}.zip" for target in targets]
+
+
+def verify_browser_archive(archive: zipfile.ZipFile, name: str, version: str) -> None:
+    """Reject unsafe archive entries and mismatched browser metadata."""
+    for entry in archive.infolist():
+        parts = entry.filename.split("/")
+        if (
+            entry.filename.startswith("/")
+            or chr(92) in entry.filename
+            or ".." in parts
+            or any(part in (".git", ".venv", "node_modules") for part in parts)
+            or any(part.startswith(".env") for part in parts)
+            or Path(entry.filename).suffix.lower() in (".pem", ".key", ".p12", ".pfx")
+            or (entry.external_attr >> 16) & 0o170000 == 0o120000
+        ):
+            raise ValueError("Unsafe browser archive entry")
+    if name.endswith("-sources.zip"):
+        metadata = json.loads(archive.read("package.json"))
+        if metadata.get("version") != version:
+            raise ValueError("Browser source package version mismatch")
+        return
+    metadata = json.loads(archive.read("manifest.json"))
+    if metadata.get("version") != version:
+        raise ValueError("Browser archive version mismatch")
+    if name.endswith("-chrome.zip") and metadata.get("manifest_version") != 3:
+        raise ValueError("Chrome manifest version mismatch")
+    if name.endswith("-firefox.zip") and not metadata.get(
+        "browser_specific_settings", {}
+    ).get("gecko", {}).get("id"):
+        raise ValueError("Firefox extension identity missing")
+
+
+def verify_candidate_archive(
+    path: Path, commit: str, version: str, adapter: dict[str, object]
+) -> None:
+    """Validate archive integrity and adapter-specific provenance."""
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError("Duplicate archive entries")
+        if archive.testzip() is not None:
+            raise ValueError("Archive CRC verification failed")
+        if adapter["kind"] == "source":
+            if archive.comment != commit.encode("ascii"):
+                raise ValueError("Archive commit provenance mismatch")
+        else:
+            verify_browser_archive(archive, path.name, version)
+
+
+def candidate_manifest(
+    directory: Path, commit: str, version: str, adapter: dict[str, object]
+) -> dict[str, object]:
+    """Verify the exact allowed assets and calculate their complete manifest."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Invalid candidate commit")
+    assets = []
+    for name in candidate_names(version, adapter):
+        path = directory / name
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"Candidate file missing or unsafe: {name}")
+        verify_candidate_archive(path, commit, version, adapter)
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        assets.append({"name": name, "sha256": digest, "bytes": path.stat().st_size})
+    return {
+        "schema": 1,
+        "commit": commit,
+        "version": version,
+        "adapter": adapter,
+        "assets": assets,
+    }
+
+
+def manifest_bytes(manifest: dict[str, object]) -> bytes:
+    """Use a single deterministic representation for the approval checksum."""
+    return (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def manifest_checksums(
+    directory: Path, version: str, adapter: dict[str, object]
+) -> str:
+    """Build the conventional checksum file from the exact expected assets."""
+    lines = []
+    for name in candidate_names(version, adapter):
+        with (directory / name).open("rb") as stream:
+            lines.append(
+                f"{hashlib.file_digest(stream, 'sha256').hexdigest()}  {name}\n"
+            )
+    return "".join(lines)
+
+
+def seal_candidate(
+    directory: Path, commit: str, version: str, adapter: dict[str, object]
+) -> dict[str, object]:
+    """Seal freshly packaged assets without overwriting a previous candidate."""
+    if {p.name for p in directory.iterdir()} != set(candidate_names(version, adapter)):
+        raise ValueError("Unexpected candidate files")
+    manifest = candidate_manifest(directory, commit, version, adapter)
+    with (directory / "release.json").open("xb") as stream:
+        stream.write(manifest_bytes(manifest))
+    with (directory / "SHA256SUMS").open("x") as stream:
+        stream.write(manifest_checksums(directory, version, adapter))
+    return manifest
+
+
 def package_source(
     root: Path, target: str, version: str, output: Path
-) -> dict[str, str]:
+) -> dict[str, object]:
     """Create a checksummed source candidate from the exact committed tree."""
     parse_version(version)
     head = git(root, "rev-parse", "--verify", "--end-of-options", target + "^{commit}")
@@ -229,14 +350,7 @@ def package_source(
     output.mkdir(parents=True, exist_ok=False)
     path = output / name
     path.write_bytes(archive)
-    with zipfile.ZipFile(path) as zipped:
-        if zipped.testzip() is not None:
-            raise ValueError("Source archive integrity check failed")
-    digest = hashlib.sha256(archive).hexdigest()
-    manifest = {"commit": head, "version": version, "archive": name, "sha256": digest}
-    (output / "release.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (output / "SHA256SUMS").write_text(f"{digest}  {name}\n")
-    return manifest
+    return seal_candidate(output, head, version, {"kind": "source"})
 
 
 def main() -> None:

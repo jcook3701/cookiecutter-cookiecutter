@@ -17,10 +17,12 @@ from starter_fixture import bake_generator, bake_starter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 publisher: Any = importlib.import_module("release_publish")
+planner: Any = importlib.import_module("release_plan")
 
 COMMIT = "a" * 40
 REPO = "example/project"
 VERSION = "1.2.3"
+SOURCE = {"kind": "source"}
 
 
 @pytest.fixture
@@ -31,34 +33,142 @@ def candidate(tmp_path: Path) -> tuple[Path, str]:
     with zipfile.ZipFile(archive, "w") as zipped:
         zipped.comment = COMMIT.encode("ascii")
         zipped.writestr("README.md", "Synthetic candidate")
-    digest = publisher.sha256(archive)
-    (directory / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n")
-    (directory / "release.json").write_text(
-        json.dumps(
-            {
-                "commit": COMMIT,
-                "version": VERSION,
-                "archive": archive.name,
-                "sha256": digest,
-            }
-        )
-    )
-    return directory, digest
+    planner.seal_candidate(directory, COMMIT, VERSION, SOURCE)
+    return directory, publisher.sha256(directory / "release.json")
 
 
 def test_candidate_rejects_corruption(candidate: tuple[Path, str]) -> None:
     directory, digest = candidate
-    assert len(publisher.verify_candidate(directory, COMMIT, VERSION, digest)) == 3
-    (directory / "source-v1.2.3.zip").write_bytes(b"changed")
-    with pytest.raises(ValueError, match="archive checksum"):
-        publisher.verify_candidate(directory, COMMIT, VERSION, digest)
+    assert (
+        len(publisher.verify_candidate(directory, COMMIT, VERSION, digest, SOURCE)) == 3
+    )
+    with zipfile.ZipFile(directory / "source-v1.2.3.zip", "w") as archive:
+        archive.comment = COMMIT.encode("ascii")
+        archive.writestr("README.md", "Changed candidate")
+    with pytest.raises(ValueError, match="manifest differs"):
+        publisher.verify_candidate(directory, COMMIT, VERSION, digest, SOURCE)
 
 
 def test_candidate_rejects_unexpected_file(candidate: tuple[Path, str]) -> None:
     directory, digest = candidate
     (directory / "extra.txt").write_text("extra")
     with pytest.raises(ValueError, match="Unexpected candidate"):
-        publisher.verify_candidate(directory, COMMIT, VERSION, digest)
+        publisher.verify_candidate(directory, COMMIT, VERSION, digest, SOURCE)
+
+
+def test_candidate_rejects_unapproved_manifest(candidate: tuple[Path, str]) -> None:
+    directory, digest = candidate
+    manifest = directory / "release.json"
+    manifest.write_bytes(manifest.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="manifest checksum mismatch"):
+        publisher.verify_candidate(directory, COMMIT, VERSION, digest, SOURCE)
+
+
+def browser_candidate(directory: Path, targets: list[str]) -> dict[str, object]:
+    adapter = {"kind": "wxt", "package": "example", "targets": targets}
+    directory.mkdir()
+    for target in targets:
+        with zipfile.ZipFile(
+            directory / f"example-{VERSION}-{target}.zip", "w"
+        ) as archive:
+            if target == "sources":
+                archive.writestr("package.json", json.dumps({"version": VERSION}))
+            else:
+                archive.writestr(
+                    "manifest.json",
+                    json.dumps(
+                        {
+                            "version": VERSION,
+                            "manifest_version": 3,
+                            "browser_specific_settings": {
+                                "gecko": {"id": "example@test.invalid"}
+                            },
+                        }
+                    ),
+                )
+    return adapter
+
+
+@pytest.mark.parametrize(
+    "targets", [["chrome", "sources"], ["chrome", "firefox", "sources"]]
+)
+def test_complete_browser_candidate(tmp_path: Path, targets: list[str]) -> None:
+    directory = tmp_path / "candidate"
+    adapter = browser_candidate(directory, targets)
+    planner.seal_candidate(directory, COMMIT, VERSION, adapter)
+    digest = publisher.sha256(directory / "release.json")
+    files = publisher.verify_candidate(directory, COMMIT, VERSION, digest, adapter)
+    assert len(files) == len(targets) + 2
+    assert {path.name for path in files} == {
+        *(f"example-{VERSION}-{target}.zip" for target in targets),
+        "release.json",
+        "SHA256SUMS",
+    }
+
+
+def test_browser_candidate_rejects_unapproved_firefox(tmp_path: Path) -> None:
+    directory = tmp_path / "candidate"
+    browser_candidate(directory, ["chrome", "firefox", "sources"])
+    adapter = {"kind": "wxt", "package": "example", "targets": ["chrome", "sources"]}
+    with pytest.raises(ValueError, match="Unexpected candidate"):
+        planner.seal_candidate(directory, COMMIT, VERSION, adapter)
+
+
+@pytest.mark.parametrize("problem", ["version", "unsafe", "identity"])
+def test_browser_candidate_rejects_invalid_zip(tmp_path: Path, problem: str) -> None:
+    directory = tmp_path / "candidate"
+    adapter = browser_candidate(directory, ["chrome", "firefox", "sources"])
+    target = "firefox" if problem == "identity" else "chrome"
+    with zipfile.ZipFile(directory / f"example-{VERSION}-{target}.zip", "w") as archive:
+        archive.writestr(
+            "manifest.json",
+            json.dumps(
+                {
+                    "version": "9.9.9" if problem == "version" else VERSION,
+                    "manifest_version": 3,
+                }
+            ),
+        )
+        if problem == "unsafe":
+            archive.writestr("../outside", "unsafe")
+    with pytest.raises(
+        ValueError, match=r"version mismatch|Unsafe browser|identity missing"
+    ):
+        planner.seal_candidate(directory, COMMIT, VERSION, adapter)
+
+
+def test_browser_source_package_version_checked(tmp_path: Path) -> None:
+    directory = tmp_path / "candidate"
+    adapter = browser_candidate(directory, ["chrome", "sources"])
+    with zipfile.ZipFile(directory / f"example-{VERSION}-sources.zip", "w") as archive:
+        archive.writestr("package.json", json.dumps({"version": "9.9.9"}))
+    with pytest.raises(ValueError, match="source package version mismatch"):
+        planner.seal_candidate(directory, COMMIT, VERSION, adapter)
+
+
+def test_browser_manifest_approval_binds_each_asset(tmp_path: Path) -> None:
+    directory = tmp_path / "candidate"
+    adapter = browser_candidate(directory, ["chrome", "sources"])
+    planner.seal_candidate(directory, COMMIT, VERSION, adapter)
+    digest = publisher.sha256(directory / "release.json")
+    with zipfile.ZipFile(directory / f"example-{VERSION}-sources.zip", "w") as archive:
+        archive.writestr(
+            "package.json", json.dumps({"version": VERSION, "changed": True})
+        )
+    with pytest.raises(ValueError, match="manifest differs"):
+        publisher.verify_candidate(directory, COMMIT, VERSION, digest, adapter)
+
+
+def test_browser_policy_rejects_arbitrary_asset_names() -> None:
+    with pytest.raises(ValueError, match="Invalid browser package policy"):
+        planner.candidate_names(
+            VERSION,
+            {
+                "kind": "wxt",
+                "package": "../example",
+                "targets": ["chrome", "sources"],
+            },
+        )
 
 
 @pytest.fixture
@@ -70,6 +180,7 @@ def boundary(
     monkeypatch.setattr(publisher, "verify_main", Mock())
     monkeypatch.setattr(publisher, "verify_versions", Mock())
     monkeypatch.setattr(publisher, "verify_ci", Mock(return_value=42))
+    monkeypatch.setattr(publisher, "release_adapter", Mock(return_value=SOURCE))
     monkeypatch.setattr(publisher, "download_candidate", Mock())
     monkeypatch.setattr(
         publisher, "verify_candidate", Mock(return_value=list(directory.iterdir()))
