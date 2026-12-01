@@ -104,8 +104,10 @@ def test_source_package_is_exact_and_immutable(
     (root / "untracked.txt").write_text("not part of release")
     out = tmp_path / "release"
     result = TOOLS["package_source"](root, baseline, "1.2.3", out)
-    archive = out / result["archive"]
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == result["sha256"]
+    asset = result["assets"][0]
+    archive = out / asset["name"]
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == asset["sha256"]
+    assert archive.stat().st_size == asset["bytes"]
     assert json.loads((out / "release.json").read_text())["commit"] == baseline
     with zipfile.ZipFile(archive) as packaged:
         assert "Makefile" in packaged.namelist()

@@ -50,9 +50,9 @@ remain separate. No existing version is bumped by adding this workflow.
 
 After the production promotion and required main CI have passed, select the
 successful Release Preparation run for that exact main commit. Verify its
-archive SHA-256 and obtain explicit release approval. Dispatch
+complete `release.json` SHA-256 and obtain explicit release approval. Dispatch
 `release-publish.yml` on main with the exact version, commit, artifact run ID,
-archive SHA-256, and confirmation `PUBLISH GITHUB RELEASE`.
+candidate manifest SHA-256, and confirmation `PUBLISH GITHUB RELEASE`.
 
 The first job verifies the approved candidate with read-only permissions.
 The publishing job repeats those checks, then creates a draft, verifies the
@@ -92,3 +92,21 @@ place; reconcile its generated changelog with the proposed notes before
 release approval. An initial release without a verified published baseline
 requires explicit version selection. Projects without a reconciled bump
 configuration must configure their package adapter first.
+
+## Complete package-set approval
+
+The candidate manifest records the exact commit, version, adapter and every
+approved asset's name, size and SHA-256. The publication input is the hash
+of the entire canonical `release.json` file, not the hash of one archive.
+The publisher derives the permitted asset set from the committed
+`candidate_adapter` policy, independently verifies each asset and checks the
+manifest and checksum file. Any extra, missing, modified or mismatched asset
+fails closed. Candidates generated with the earlier single-archive schema
+must be regenerated on the new protected main before approval.
+
+The parent uses the source adapter. The shared verifier also supports WXT
+browser ZIPs with an explicitly configured package name and targets (Chrome,
+sources, and optionally Firefox). No downstream adapter is enabled or
+published by this change. Browser packaging must retain locked dependency
+installation and required tests; store submission and activation remain
+separate. Python and Galaxy packaging require their own reconciled adapters.

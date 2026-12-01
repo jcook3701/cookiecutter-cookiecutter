@@ -50,10 +50,12 @@ jobs:
         run: make release-plan > "$RELEASE_OUTPUT/plan.json"
       - name: Verify source checksum
         working-directory: ${{ env.RELEASE_OUTPUT }}
-        run: sha256sum -c SHA256SUMS
+        run: |
+          sha256sum -c SHA256SUMS
+          sha256sum release.json
       - name: Preserve production candidate
         uses: actions/upload-artifact@v4
         with:
-          name: source-candidate-${{ github.sha }}
+          name: release-candidate-${{ github.sha }}
           path: ${{ env.RELEASE_OUTPUT }}
           if-no-files-found: error
