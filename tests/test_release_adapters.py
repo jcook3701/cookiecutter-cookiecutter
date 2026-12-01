@@ -298,3 +298,42 @@ def test_galaxy_committed_identity(tmp_path: Path) -> None:
     head = commit(root)
     with pytest.raises(ValueError, match="Collection identity mismatch"):
         plan.verify_versions(root, head, VERSION)
+
+
+@pytest.mark.parametrize(
+    "declaration, error",
+    [
+        ('release = "9.9.9"', "Version mismatch"),
+        ("release = read_version()", "nonliteral Sphinx"),
+        ('release = "1.2.3"\nrelease = "1.2.3"', "Ambiguous"),
+        ("release = 123", "must be a string"),
+    ],
+)
+def test_python_sphinx_version_rejected(
+    tmp_path: Path, declaration: str, error: str
+) -> None:
+    root = repo(tmp_path, PYTHON)
+    (root / "pyproject.toml").write_text(
+        f'[project]\nname = "example-pkg"\nversion = "{VERSION}"\n'
+    )
+    conf = root / "docs/sphinx/conf.py"
+    conf.parent.mkdir(parents=True)
+    conf.write_text(declaration + "\n")
+    head = commit(root)
+    with pytest.raises(ValueError, match=error):
+        plan.verify_versions(root, head, VERSION)
+
+
+def test_python_sphinx_literal_verified_without_execution(tmp_path: Path) -> None:
+    root = repo(tmp_path, PYTHON)
+    (root / "pyproject.toml").write_text(
+        f'[project]\nname = "example-pkg"\nversion = "{VERSION}"\n'
+    )
+    conf = root / "docs/sphinx/conf.py"
+    conf.parent.mkdir(parents=True)
+    conf.write_text(f'raise RuntimeError("must not execute")\nrelease = "{VERSION}"\n')
+    head = commit(root)
+    assert (
+        plan.verify_versions(root, head, VERSION)["docs/sphinx/conf.py:release"]
+        == VERSION
+    )
