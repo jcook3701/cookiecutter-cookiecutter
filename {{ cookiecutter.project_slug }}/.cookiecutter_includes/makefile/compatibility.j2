@@ -98,12 +98,16 @@ git-release:
 	$(AT)$(MAKE) git-tag
 	$(AT)$(MAKE) git-push
 	$(AT)$(MAKE) github-release
-release:
-	$(AT)$(MAKE) git-release
-{% if "bumpversion-patch" in targets %}
-	$(AT)$(MAKE) bump-version-patch
+release: release-plan
 {% endif %}
-{% endif %}
+.PHONY: release-plan package-source
+release-plan:
+	$(AT)python3 scripts/release_plan.py --baseline "$$RELEASE_BASELINE" \
+		--published-version "$$PUBLISHED_VERSION" --current-version "$(VERSION)"
+package-source:
+	$(AT)test -n "$$RELEASE_OUTPUT"
+	$(AT)python3 scripts/release_plan.py --current-version "$(VERSION)" \
+		--package-dir "$$RELEASE_OUTPUT"
 # Keep setup and checks sequential even when make is invoked with -j.
 all: python-install
 {% for target, enabled in [("lint-check", has_lint), ("typecheck", "mypy-check" in targets), ("spellcheck", "codespell-check" in targets), ("test", "pytest-run" in targets or (not is_generator and has_tests)), ("build-docs", "jekyll-build" in targets or cookiecutter.add_sphinx_docs)] %}

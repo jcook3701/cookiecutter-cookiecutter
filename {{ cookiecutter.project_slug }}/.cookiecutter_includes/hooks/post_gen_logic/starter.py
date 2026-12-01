@@ -204,6 +204,8 @@ def generate_starter(context: dict[str, Any], root: Path) -> None:
             ".gitignore": "common/gitignore.j2",
             "STARTER.md": "common/STARTER.md.j2",
             "Makefile": "common/Makefile.j2",
+            "scripts/release_plan.py": "common/release_plan.py.j2",
+            ".github/workflows/release-preparation.yml": "common/release-preparation.yml.j2",
         }
     )
     # Render first, so missing settings or a broken template never leave a
