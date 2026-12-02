@@ -38,6 +38,7 @@
 - Prepare reviewed version updates
 - Verify complete release package sets
 - Verify Python and Galaxy package adapters
+- Add container development toolchain
 
 ### 🐛 Fixed
 
@@ -62,6 +63,7 @@
 - Update shared spelling dictionary
 - Annotate release package test policy
 - Verify independent Python documentation versions
+- Verify safe internal source directory links
 
 ### ⚙️  Miscellaneous
 
@@ -564,3 +566,6 @@ feat: verify Python and Galaxy package adapters
 - Merge pull request #133 from cookscodeinc/feat-052
 
 fix: verify independent Python documentation versions
+- Merge pull request #135 from cookscodeinc/feat-053
+
+fix: verify safe internal source directory links
