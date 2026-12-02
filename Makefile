@@ -15,6 +15,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+TOOLCHAIN ?= native
+ifeq ($(TOOLCHAIN),container)
+include docker/toolchain.mk
+else
 # --------------------------------------------------
 # ⚙️ Environment Settings
 # --------------------------------------------------
@@ -114,7 +118,13 @@ RENDERED_VENV_DIR := $(RENDERED_COOKIE_DIR)/**/.venv
 # 🐍 Python / Virtual Environment
 # --------------------------------------------------
 PYTHON_CMD := python3.11
+ifeq ($(TOOLCHAIN_CONTAINER),1)
+VENV_DIR := /opt/venv
+CI := 1
+RUBY_INSTALL_OVERRIDE := RUBY_INSTALL="bundle check"
+else
 VENV_DIR := $(PROJECT_ROOT)/.venv
+endif
 # --------------------------------------------------
 # 🐍 Python Dependencies
 # --------------------------------------------------
@@ -208,10 +218,13 @@ NUTRIMATIC := $(PYTHON) -m nutrimatic
 # --------------------------------------------------
 # Functions
 # --------------------------------------------------
-# Finds files of a given extension or "*" (all files) under a directory,
-# skipping VENV_DIR and template markers like {{ }}.
+# Find project files, excluding Git hook caches and both active and
+# preserved host virtual environments, independently of the image VENV_DIR.
 define get_files_by_extension
-	find $(1) -name "$(2)" \
+	find "$(1)" \
+		-type d \( -name ".git" -o -name ".venv" -o -name ".venv.backup.*" \
+		-o -name "node_modules" -o -name "_site" \) -prune -o \
+		-type f -name "$(2)" \
 		! -path "$(VENV_DIR)/*" \
 		! -path "$(RENDERED_VENV_DIR)/*" \
 		! -path "*{{*" \
@@ -409,10 +422,10 @@ test:
 # 📚 Documentation (Jekyll + nutrimatic)
 # --------------------------------------------------
 ruby-install:
-	$(MAKE) -C $(JEKYLL_DIR) ruby-install;
+	$(MAKE) -C $(JEKYLL_DIR) ruby-install $(RUBY_INSTALL_OVERRIDE);
 
 jekyll:
-	$(MAKE) -C $(JEKYLL_DIR) all;
+	$(MAKE) -C $(JEKYLL_DIR) all $(RUBY_INSTALL_OVERRIDE);
 
 jekyll-serve: docs
 	$(MAKE) -C $(JEKYLL_DIR) run;
@@ -501,7 +514,9 @@ clean-build:
 	$(AT)echo "🧹 Cleaning build artifacts..."
 	$(AT)rm -rf build dist *.egg-info
 	$(AT)find $(SRC_DIR) $(TESTS_DIR) -name "__pycache__" -type d -exec rm -rf {} +
+ifneq ($(TOOLCHAIN_CONTAINER),1)
 	$(AT)-[ -d "$(VENV_DIR)" ] && rm -r $(VENV_DIR)
+endif
 	$(AT)echo "🧹 Cleaned build artifacts."
 
 clean: clean-docs clean-build
@@ -547,3 +562,5 @@ help:
 	$(AT)echo "Options:"
 	$(AT)echo "  V=1             Enable verbose output (show all commands being executed)"
 	$(AT)echo "  make -s         Run completely silently (suppress make's own output AND command echo)"
+
+endif # TOOLCHAIN
