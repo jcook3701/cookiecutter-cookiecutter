@@ -33,13 +33,23 @@ jobs:
         run: |
           make TOOLCHAIN=container pre-commit-init
           git hook run pre-commit
-          printf '%s\n' 'feat: add container toolchain' > .git/container-test-message
-          git hook run commit-msg -- .git/container-test-message
-          printf '%s\n' 'not a conventional commit' > .git/container-test-message
-          if git hook run commit-msg -- .git/container-test-message; then
+          message="$(git rev-parse --git-path COMMIT_EDITMSG)"
+          printf '%s\n' 'feat: add container toolchain' > "$message"
+          git hook run commit-msg -- "$message"
+          printf '%s\n' 'not a conventional commit' > "$message"
+          if git hook run commit-msg -- "$message" > .git/container-invalid-message.log 2>&1; then
             echo "Invalid commit message was accepted." >&2
             exit 1
           fi
+          cat .git/container-invalid-message.log
+          grep -E 'Conventional Commit.*Failed' .git/container-invalid-message.log
+          printf '%s\n' 'feat: add hte toolchain' > "$message"
+          if git hook run commit-msg -- "$message" > .git/container-invalid-spelling.log 2>&1; then
+            echo "Misspelled commit message was accepted." >&2
+            exit 1
+          fi
+          cat .git/container-invalid-spelling.log
+          grep -E 'cspell.*Failed' .git/container-invalid-spelling.log
 
       - name: Reject invalid staged source through the real hook
         run: |

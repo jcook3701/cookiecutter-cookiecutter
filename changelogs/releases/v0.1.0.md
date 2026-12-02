@@ -38,6 +38,7 @@
 - Prepare reviewed version updates
 - Verify complete release package sets
 - Verify Python and Galaxy package adapters
+- Add container development toolchain
 
 ### 🐛 Fixed
 
