@@ -64,6 +64,7 @@
 - Annotate release package test policy
 - Verify independent Python documentation versions
 - Verify safe internal source directory links
+- Exercise real commit message hooks in CI
 
 ### ⚙️  Miscellaneous
 
@@ -569,3 +570,6 @@ fix: verify independent Python documentation versions
 - Merge pull request #135 from cookscodeinc/feat-053
 
 fix: verify safe internal source directory links
+- Merge pull request #137 from cookscodeinc/feat-054
+
+feat: add container development toolchain
