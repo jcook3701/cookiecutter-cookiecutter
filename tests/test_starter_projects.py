@@ -217,6 +217,46 @@ def test_dco_remains_separate(
     assert not (project / "cla").exists()
     assert not (project / ".github/workflows/cla.yml").exists()
 
+    workflow = yaml.safe_load((project / ".github/workflows/dco.yml").read_text())
+    assert workflow["permissions"] == {"pull-requests": "read", "contents": "read"}
+    assert list(workflow["jobs"]) == ["DCO"]
+    assert "git commit -s" in (project / "CONTRIBUTING.md").read_text()
+    run = workflow["jobs"]["DCO"]["steps"][0]["run"]
+    script = run.split("\n", 1)[1].rsplit("\nPYTHON", 1)[0]
+    namespace: dict[str, object] = {"__name__": "dco_fixture"}
+    exec(compile(script, "<generated-dco>", "exec"), namespace)
+    head = "a" * 40
+    monkeypatch.setenv("PR_NUMBER", "1")
+    monkeypatch.setenv("EXPECTED_HEAD", head)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "example/project")
+    author = {"name": "Example Contributor", "email": "example@example.invalid"}
+    commit: dict[str, object] = {"author": author, "message": "message"}
+    entry = {"sha": head, "commit": commit}
+
+    def fake_api(endpoint: str) -> object:
+        if "/commits?" in endpoint:
+            return [entry]
+        return {"head": {"sha": head}, "commits": 1}
+
+    namespace["api"] = fake_api
+    main = namespace["main"]
+    assert callable(main)
+    for message in (
+        "message",
+        "message\n\nSigned-off-by: Other <other@example.invalid>",
+        "Signed-off-by: Example Contributor <example@example.invalid>\n\nbody",
+    ):
+        commit["message"] = message
+        with pytest.raises(SystemExit, match="lack the author's sign-off"):
+            main()
+    commit["message"] = (
+        "message\n\nSigned-off-by: Example Contributor <example@example.invalid>"
+    )
+    main()
+    monkeypatch.setenv("EXPECTED_HEAD", "b" * 40)
+    with pytest.raises(SystemExit, match="head changed"):
+        main()
+
 
 def test_documentation_dependency_selection(
     starter_generator: Path, tmp_path: Path

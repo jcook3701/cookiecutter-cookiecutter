@@ -65,6 +65,7 @@
 - Verify independent Python documentation versions
 - Verify safe internal source directory links
 - Exercise real commit message hooks in CI
+- Reclaim idle container toolchain networks
 
 ### ⚙️  Miscellaneous
 
@@ -573,3 +574,6 @@ fix: verify safe internal source directory links
 - Merge pull request #137 from cookscodeinc/feat-054
 
 feat: add container development toolchain
+- Merge pull request #138 from cookscodeinc/feat-055
+
+fix: reclaim idle container toolchain networks

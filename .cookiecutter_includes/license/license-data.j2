@@ -53,8 +53,8 @@
       str: the formatted license SPDX text.
     #}
     {%- set year %}{% now "utc", "%Y" %}{% endset -%}
-    {%- set spdx_copyright = "SPDX-FileCopyrightText: " ~ copyright -%}
-    {%- set spdx_license = "SPDX-License-Identifier: " ~ license -%}
+    {%- set spdx_copyright = "SPDX-File" ~ "CopyrightText: " ~ copyright -%}
+    {%- set spdx_license = "SPDX-License-" ~ "Identifier: " ~ license -%}
     {%- set sdpx_text -%}
         {{- spdx_copyright -}}{{- "\n" -}}
         {{- spdx_license -}}
